@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useId,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './workbench-ui';
 import {AlignMenuButton} from './canvas-selection';
@@ -233,14 +233,28 @@ export function CanvasOverview({total,regionCount}:{total:{count:number;capacity
 export function CanvasCapacityTable({roofs,projectName}:{roofs:RoofDesign[];projectName?:string}){
  const [size,setSize]=useState<{width:number;height:number}|undefined>();
  const [scale,setScale]=useState(1);
+ const [offset,setOffset]=useState<{x:number;y:number}>(()=>{try{const v=JSON.parse(localStorage.getItem('pv.canvasCapacityOffset')??'null');return v&&Number.isFinite(v.x)&&Number.isFinite(v.y)?{x:v.x,y:v.y}:{x:0,y:0};}catch{return {x:0,y:0};}});
  const drag=useRef<{x:number;y:number;width:number;height:number;scale:number}|undefined>(undefined);
+ const move=useRef<{x:number;y:number;ox:number;oy:number;minX:number;maxX:number;minY:number;maxY:number}|undefined>(undefined);
  const ref=useRef<HTMLDivElement>(null);
+ useEffect(()=>{try{localStorage.setItem('pv.canvasCapacityOffset',JSON.stringify(offset));}catch{/* Browser storage may be unavailable. */}},[offset]);
  const rows=projectStatistics(roofs.filter(r=>!r.shadingOnly)).regions.map(r=>({
   name:r.name,count:r.count,capacity:r.capacity,area:r.isCarport?r.carportArea:r.slopeArea,
  }));
  const sum=(k:'count'|'capacity'|'area')=>rows.reduce((s,r)=>s+r[k],0);
- const style={...(size?{width:size.width,height:size.height}:{}),'--cap-scale':String(scale)} as CSSProperties;
- return <div ref={ref} className="canvas-capacity-table" role="table" aria-label={tx('装机量统计')} style={style}>
+ const style={...(size?{width:size.width,height:size.height}:{}),'--cap-scale':String(scale),transform:`translate(${offset.x}px,${offset.y}px)`} as CSSProperties;
+ const startMove=(e:ReactPointerEvent<HTMLDivElement>)=>{
+  if(e.button!==0||(e.target as Element).closest('.canvas-capacity-resize'))return;
+  const el=ref.current,viewport=el?.closest<HTMLElement>('.viewport');if(!el||!viewport)return;
+  const r=el.getBoundingClientRect(),v=viewport.getBoundingClientRect();
+  move.current={x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y,minX:offset.x+4-r.left,maxX:offset.x+v.right-4-r.right,minY:offset.y+4-r.top,maxY:offset.y+v.bottom-4-r.bottom};
+  e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();
+ };
+ const moveDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{const d=move.current;if(!d)return;setOffset({x:Math.min(d.maxX,Math.max(d.minX,d.ox+e.clientX-d.x)),y:Math.min(d.maxY,Math.max(d.minY,d.oy+e.clientY-d.y))});};
+ const endMove=(e:ReactPointerEvent<HTMLDivElement>)=>{if(!move.current)return;move.current=undefined;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
+ return <div ref={ref} className="canvas-capacity-table" role="table" aria-label={tx('装机量统计')} title={tx('拖动移动统计信息')} style={style}
+  onPointerDown={startMove} onPointerMove={moveDrag} onPointerUp={endMove} onPointerCancel={()=>{move.current=undefined;}}>
+  <span className="canvas-capacity-move" aria-hidden="true"/>
   <div className="canvas-capacity-resize" role="separator" aria-label={tx('拖动调整尺寸')}
    onPointerDown={e=>{const el=ref.current;if(!el)return;const r=el.getBoundingClientRect();drag.current={x:e.clientX,y:e.clientY,width:r.width,height:r.height,scale};e.currentTarget.setPointerCapture(e.pointerId);}}
    onPointerMove={e=>{const d=drag.current;if(!d)return;const width=Math.max(200,d.width+d.x-e.clientX),height=Math.max(120,d.height+d.y-e.clientY);setSize({width,height});setScale(Math.max(.75,Math.min(2.2,d.scale*width/Math.max(1,d.width))));}}

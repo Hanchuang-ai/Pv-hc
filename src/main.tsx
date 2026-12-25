@@ -845,8 +845,46 @@ function App() {
   };
   const show3D=useCallback(()=>{setMode('3d');setOverlayOpen(false);setMeasureTool(null);},[]);
   const addonContext:AddonContext={project:projectDocument,active,running,setExtra,save,capture3D:mode==='3d'?()=>captureScene.current?.():undefined,show3D,close:()=>setAddonOpen(null)};
-  /** Draw the project name + per-roof capacity table onto a 2D/3D layout image's bottom-right corner,
-   * fixed in place and sized like the on-screen statistics panel (CSS metrics × canvas scale). */
+  /** Paint the live on-screen capacity panel at its current place and size into an exported image. */
+  function paintOnscreenCapacityTable(ctx:CanvasRenderingContext2D,outWidth:number):boolean{
+   try{
+    const table=document.querySelector<HTMLElement>('.canvas-capacity-table'),viewport=table?.closest<HTMLElement>('.viewport');
+    if(!table||!viewport)return false;
+    const vr=viewport.getBoundingClientRect(),tr=table.getBoundingClientRect();
+    if(!vr.width||!vr.height||!tr.width||!tr.height)return false;
+    const k=outWidth/vr.width,cs=getComputedStyle(table);
+    const px=(n:number)=>n*k;
+    ctx.save();
+    ctx.beginPath();ctx.roundRect(px(tr.left-vr.left),px(tr.top-vr.top),px(tr.width),px(tr.height),px(parseFloat(cs.borderTopLeftRadius)||0));
+    ctx.shadowColor='rgba(0,0,0,.12)';ctx.shadowBlur=px(12);ctx.shadowOffsetY=px(2);
+    ctx.fillStyle=cs.backgroundColor;ctx.fill();
+    ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.strokeStyle=cs.borderTopColor;ctx.lineWidth=px(parseFloat(cs.borderTopWidth)||1);ctx.stroke();
+    for(const row of Array.from(table.querySelectorAll<HTMLElement>('tr'))){
+     const cell=row.querySelector<HTMLElement>('th,td');if(!cell)continue;
+     const c=getComputedStyle(cell),r=row.getBoundingClientRect(),bw=parseFloat(c.borderBottomWidth)||0,tw=parseFloat(c.borderTopWidth)||0;
+     ctx.fillStyle=c.borderBottomColor;
+     if(bw>0)ctx.fillRect(px(r.left-vr.left),px(r.bottom-vr.top)-px(bw),px(r.width),px(bw));
+     ctx.fillStyle=c.borderTopColor;
+     if(tw>0)ctx.fillRect(px(r.left-vr.left),px(r.top-vr.top),px(r.width),px(tw));
+    }
+    ctx.textBaseline='middle';
+    for(const el of Array.from(table.querySelectorAll<HTMLElement>('.canvas-capacity-project,th,td'))){
+     const text=el.textContent?.trim()??'';if(!text)continue;
+     const c=getComputedStyle(el),r=el.getBoundingClientRect();
+     ctx.font=`${c.fontWeight} ${parseFloat(c.fontSize)*k}px ${c.fontFamily}`;ctx.fillStyle=c.color;
+     const pl=parseFloat(c.paddingLeft)||0,pr=parseFloat(c.paddingRight)||0,cy=px(r.top-vr.top)+px(r.height)/2;
+     if(c.textAlign==='right'){ctx.textAlign='right';ctx.fillText(text,px(r.right-vr.left)-px(pr),cy);}
+     else if(c.textAlign==='center'){ctx.textAlign='center';ctx.fillText(text,px(r.left-vr.left)+px(r.width)/2,cy);}
+     else{ctx.textAlign='left';ctx.fillText(text,px(r.left-vr.left)+px(pl),cy);}
+    }
+    ctx.restore();
+    return true;
+   }catch{return false;}
+  }
+  /** Draw the project name + per-roof capacity table onto a 2D/3D layout image.
+   * Uses the live on-screen panel (position, size, fonts) so the export matches the screen;
+   * the fixed bottom-right drawing below is only a fallback when the panel is not in the DOM. */
   function composeCapacityTable(dataUrl:string, roofs:RoofDesign[], projectName=''):Promise<string>{
    return new Promise(resolve=>{
     const img=new Image();
@@ -856,6 +894,7 @@ function App() {
       canvas.width=img.width;canvas.height=img.height;
       const ctx=canvas.getContext('2d')!;
       ctx.drawImage(img,0,0);
+      if(paintOnscreenCapacityTable(ctx,canvas.width)){resolve(canvas.toDataURL('image/png'));return;}
       const rows=projectStatistics(roofs.filter(r=>!r.shadingOnly)).regions.map(r=>({
        name:r.name,count:r.count,capacity:r.capacity,area:r.isCarport?r.carportArea:r.slopeArea,
       }));

@@ -857,6 +857,7 @@ export const en:Record<string,string>={
  '车棚请使用线条定位。':'For carports, use the line method.',
  '车棚起排边':'Carport start edge',
  '拖动调整尺寸':'Drag to resize',
+ '拖动移动统计信息':'Drag to move',
  '车棚位于周边屋面的冬至阴影内，未布置组件；可移动车棚、调整相邻屋面高度或在系统设置中调整阴影校核时段':'The carport sits inside the winter-solstice shadow of neighbouring roofs, so nothing was placed. Move the carport, lower the adjacent roofs, or adjust the shadow-check window in settings',
  ' · {0} 排位于周边屋面冬至阴影内':' · {0} table run(s) fall inside the neighbouring roofs winter shadow',
  '车棚立柱边':'Carport column edge',

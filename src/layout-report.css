@@ -36,7 +36,7 @@
 .layout-report-table small{display:block}
 .layout-report-table tfoot :is(th,td){font-weight:700;border-top:1px solid #d1d5db}
 .layout-report-table tfoot th:first-child{font-weight:700}
-.report-key-year td,.report-key-year th{background:#fff8e1;font-weight:600}
+.report-key-year td,.report-key-year th{background:#fff;font-weight:600}
 
 /* Flow diagram */
 .layout-report-flow{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0 0 10px;overflow-x:auto}
