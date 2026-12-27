@@ -16,6 +16,7 @@ export type Params = {
   canopyPlan?:CanopyPlan;
   canopyZoneId?:string;
   elevation?:number;
+  seamRack?:{grade:number; deck:number};
   surface?: { sx:number; sz:number; height:number };
   /** Single carport frame style; omitted = straight H frame. */
   carportFrame?:"curved";
@@ -85,6 +86,7 @@ export function valid(p: Params) {
     (p.canopyPlan===undefined||p.mounting==="canopy"&&validCanopyPlan(p.canopyPlan)) &&
     (p.canopyZoneId===undefined||p.mounting==="canopy"&&typeof p.canopyZoneId==='string'&&!!p.canopyZoneId&&!p.canopyZoneId.includes('/')) &&
     (p.carportFrame===undefined||p.carportFrame==="curved") &&
+    (!p.seamRack||!!p.surface&&Number.isFinite(p.seamRack.grade)&&Number.isFinite(p.seamRack.deck)) &&
     (!p.surface || [p.surface.sx,p.surface.sz,p.surface.height].every(Number.isFinite) && Math.abs(p.surface.sx)<=1 && Math.abs(p.surface.sz)<=1) &&
     typeof p.portrait === "boolean" &&
     (p.connectedRows === undefined || typeof p.connectedRows === 'boolean') &&

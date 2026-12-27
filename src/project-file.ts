@@ -1,3 +1,4 @@
+import {validRaised} from './raised-gable';
 import {validOutline} from './polygon';
 import {layoutAreaProblem} from './layout-area';
 import {validRoofSize} from './roof-limits';
@@ -18,6 +19,7 @@ export function validateProject(p:ProjectFile,maxTableRows=MAX_FLAT_TABLE_ROWS):
  const r=p.rules;if(!r||typeof r.portrait!=='boolean'||!range(r.tilt,0,60)||!range(r.edge,0,20)||!range(r.gap,0,20)||!Number.isInteger(r.maxColumns)||!range(r.maxColumns,1,100)||!Number.isInteger(r.maxRows??1)||!range(r.maxRows??1,1,100)||!range(r.arrayGapY??r.gap,0,20)||!range(r.rowGap??0,0,100))throw new Error(tx('排布规则无效'));
  if(r.shadowIgnored!==undefined&&typeof r.shadowIgnored!=='boolean')throw new Error(tx('阴影校核开关无效'));
  const areaProblem=layoutAreaProblem(r,p.roof);if(areaProblem)throw new Error(tx(areaProblem));
+ if(r.raisedGable!==undefined&&!validRaised(r.raisedGable))throw new Error(tx('架高参数无效'));
  if(r.frontHeight!==undefined&&!range(r.frontHeight,.2,10))throw new Error(tx('组件前沿高度应为 0.2–10 m'));
  if([r.alignEnds,r.excludeDetachedSingles].some(flag=>flag!==undefined&&typeof flag!=='boolean'))throw new Error(tx('布置对齐方式无效'));
  if(r.alignment!==undefined&&!['edge','center'].includes(r.alignment))throw new Error(tx('布置对齐方式无效'));

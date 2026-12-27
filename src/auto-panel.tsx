@@ -1,3 +1,4 @@
+import {defaultRaised,raisedSides} from './raised-gable';
 import {useEffect,useRef,type ReactNode} from 'react';
 import {Icon,ModeSwitch} from './workbench-ui';
 import {DEFAULT_WORKBENCH_ALIGNMENT,layoutAzimuth,normalizeAzimuth,resolvedRoofEdge,roofEdgeAzimuth,tableSpacing,type LayoutOptions} from './auto-layout';
@@ -42,6 +43,19 @@ export function AutoPanel({roofId,options,roof,onChange,disabled,edge,ridgeEdge,
  const azimuth=layoutAzimuth(options,roof);
  const manualAzimuth=options.azimuthMode==='manual';
  const manualSpacing=options.spacingMode==='manual';
+ const eligible=options.pitch?.kind==='gable'&&!options.pitch.spans&&!lightweight;
+ const raised=eligible?options.raisedGable:undefined;
+ const pair=(label:string,icon:string,a:string,b:string,second:boolean,set:(v:boolean)=>void)=><Field icon={icon} label={label}>
+  <div className="seg-track edge-options" role="group" aria-label={label}>{[a,b].map((name,i)=><button key={name} type="button" className="seg-btn" aria-pressed={second===!!i} onClick={()=>{if(second!==!!i)set(!!i);}}>{name}</button>)}</div>
+ </Field>;
+ let gaps:string[]=[],problem='';
+ if(raised){
+  try{
+   const {facing,back}=raisedSides(options);
+   gaps=[facing,back].map(s=>Number.isFinite(s.recommended)?s.recommended.toFixed(2):'—');
+   if(!Number.isFinite(back.recommended))problem=tx('校核时段内背坡受屋脊遮挡，已跳过背坡');
+  }catch(e){problem=(e as Error).message;}
+ }
  const spacing=lightweight||options.pitch?undefined:tableSpacing(options,roof);
  const yaw=(options.roofYaw??0)*180/Math.PI;
  const directions=[['180',tx('南')],['90',tx('东')],['270',tx('西')],['0',tx('北')]] as const;
@@ -77,6 +91,14 @@ export function AutoPanel({roofId,options,roof,onChange,disabled,edge,ridgeEdge,
  return <section className="auto-settings"><fieldset disabled={disabled}>
   <section className="layout-parameter-section">
    <div className="element-heading"><h2>{tx('阵列参数')}</h2></div>
+   {eligible&&pair(tx('安装方式'),'layout-alignment',tx('贴坡'),tx('架高'),!!raised,on=>onChange({...options,raisedGable:on?{...defaultRaised}:undefined,tableRows:on?1:rows,rowGap:0,spacingMode:'solar'}))}
+   {raised&&<>
+    {pair(tx('组件朝向'),'module-direction',tx('低檐 A'),tx('低檐 B'),raised.reverse,reverse=>onChange({...options,raisedGable:{...raised,reverse}}))}
+    {pair(tx('倾角基准'),'slope',tx('水平面'),tx('屋面'),raised.basis==='roof',v=>onChange({...options,raisedGable:{...raised,basis:v?'roof':'horizontal'}}))}
+    <NumberProperty icon="slope" label={tx('组件倾角')} textLabel={tx('组件倾角')} unit="°" min={0} max={45} step={.1} value={raised.angle} onChange={angle=>onChange({...options,raisedGable:{...raised,angle}})}/>
+    <NumberProperty icon="front-height" label={tx('组件前沿高度')} textLabel={tx('组件前沿高度')} unit="m" min={.05} max={10} step={.01} value={raised.front} onChange={front=>onChange({...options,raisedGable:{...raised,front}})}/>
+    {problem&&<p role="alert" className="settings-note">{problem}</p>}
+   </>}
    {!lightweight&&<>
     <Field icon="layout-connected-rows" label={tx('连排数量')}>
      {rows>quickRows?<output className="layout-unit-field">{tx('{0} 排',rows)}</output>:<div className="layout-row-segments seg-track" role="group" aria-label={tx('同一斜面连排数')}>
@@ -86,7 +108,7 @@ export function AutoPanel({roofId,options,roof,onChange,disabled,edge,ridgeEdge,
     {numeric('maxColumns',tx('每排最多'), 'layout-row-cap',tx('块'),1,100,1,options.maxColumns)}
     {!options.pitch&&numeric('tilt',tx('组件倾角'),'slope','°',0,60,.1,options.tilt)}
    </>}
-   {lightweight||options.pitch?orientation:<Field icon="module-direction" label={tx('组件朝向')} mode={<ModeSwitch checked={manualAzimuth} label={tx('组件朝向手动模式')} onToggle={setAzimuthMode}/>}>
+   {raised?null:lightweight||options.pitch?orientation:<Field icon="module-direction" label={tx('组件朝向')} mode={<ModeSwitch checked={manualAzimuth} label={tx('组件朝向手动模式')} onToggle={setAzimuthMode}/>}>
     {manualAzimuth?<div className="layout-inline-number"><div className="property-row"><AngleInput key={roofId} label={tx('方位角')} value={azimuth} onCommit={n=>onChange({...options,azimuth:normalizeAzimuth(n)})}/><small>°</small></div></div>
       :<select className="layout-direction-select" aria-label={tx('自动朝向')} value={direction} onChange={e=>setDirection(e.target.value)}>
         {direction==='legacy'&&<option value="legacy">{tx('原布置方向')}</option>}
@@ -98,7 +120,11 @@ export function AutoPanel({roofId,options,roof,onChange,disabled,edge,ridgeEdge,
     {manualSpacing?<div className="layout-inline-number">{numeric('rowGap',tx('手动净距'),'gap-y','m',0,100,.1,options.rowGap??0)}</div>
       :<output className="layout-unit-field">{spacing.actual.toFixed(2)}<small>m</small></output>}
    </Field>}
-   {options.pitch&&!lightweight&&numeric('rowGap',tx('前后组间距'),'gap-y','m',0,100,.1,options.rowGap??0)}
+   {raised&&<Field icon="gap-y" label={manualSpacing?tx('前后净距'):tx('迎坡净距')} mode={<ModeSwitch checked={manualSpacing} label={tx('前后净距手动模式')} onToggle={()=>onChange({...options,spacingMode:manualSpacing?'solar':'manual'})}/>}>
+    {manualSpacing?<div className="layout-inline-number">{numeric('rowGap',tx('手动净距'),'gap-y','m',0,100,.1,options.rowGap??0)}</div>:<output className="layout-unit-field">{gaps[0]??'—'}<small>m</small></output>}
+   </Field>}
+   {raised&&!manualSpacing&&<Field icon="gap-y" label={tx('背坡净距')}><output className="layout-unit-field">{gaps[1]??'—'}<small>m</small></output></Field>}
+   {options.pitch&&!lightweight&&!raised&&numeric('rowGap',tx('前后组间距'),'gap-y','m',0,100,.1,options.rowGap??0)}
    {numeric('gap',lightweight?tx('检修通道'):tx('左右间距'),'gap-x','m',0,20,.1,options.gap)}
   </section>
   {onManualLayout&&<div className="manual-layout-entry">

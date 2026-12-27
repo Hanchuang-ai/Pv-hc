@@ -19,6 +19,7 @@ import { parapets } from './shadow-zones';
 import { corners, geometry, initial, overlaps, defaultModule, DEFAULT_FRONT_HEIGHT, annexParapetHeight, annexParapetThickness, validModule, type ModuleSpec, type Obstacle, type PVArray } from './domain';
 
 export type LayoutOptions = LayoutAreaOptions&{
+  raisedGable?:import('./raised-gable').RaisedGable;
   removeIsolated?:boolean;
   alignEnds?:boolean;
   excludeDetachedSingles?:boolean;
