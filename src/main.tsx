@@ -1167,7 +1167,7 @@ function App() {
         onConfirm={()=>{setManualConfirm(undefined);manualConfirm.run();}}/>}
     {calibrationView}
     <main inert={!!calibration}>
-      {layoutReportOpen&&<LayoutReport name={projectName} roofs={hasSelection?roofs:[]} pending={hasSelection?pending:[]} voltageLevel={extras.voltageLevel??'low'} address={projectAddress} effectImage={reportImage} onClose={()=>setLayoutReportOpen(false)}/>}
+      {layoutReportOpen&&<LayoutReport name={projectName} roofs={hasSelection?roofs:[]} voltageLevel={extras.voltageLevel??'low'} address={projectAddress} effectImage={reportImage} onClose={()=>setLayoutReportOpen(false)}/>}
       {openAddon?.early&&openAddon.panel?.(addonContext)}
 
       {settingsTab&&(()=>{const legacy=legacyGlobalSwitches(roofs);return <GlobalSettingsDialog initialTab={settingsTab} moduleItems={moduleCatalog} usedModuleIds={new Set(roofs.map(r=>r.moduleId).filter((id):id is string=>!!id))} onModuleChange={updateModuleCatalog} edge={globalEdge} ridge={globalRidgeEdge} onRidge={setGlobalRidgeEdge} onEdge={setGlobalEdge} defaults={defaults} legacyAlign={legacy.alignEnds} legacySingles={legacy.excludeDetachedSingles} onDefaults={updateLayoutDefaults} sunSettings={sunSettings} onSunSettings={setSunSettings} name={projectName} address={projectAddress} file={projectFile} planFill={planFill} onPlanFill={changePlanFill} roofDimensions={roofDimensions} onRoofDimensions={changeRoofDimensions} base={baseImage} busy={importing||running} onName={setProjectName} onAddress={changeAddress} onScale={()=>{if(baseImage&&!baseImage.blank){setSettingsTab(null);setCalibration({mode:'rescale',base:baseImage});}}} onClose={()=>setSettingsTab(null)}/>;})()}

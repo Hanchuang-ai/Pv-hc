@@ -33,8 +33,8 @@ function Section({num,title}:{num:string;title:string}){
  return <div className="report-section-head"><span className="report-section-num">{num}</span><h2>{title}</h2></div>;
 }
 
-export function LayoutReport({name,roofs,pending,onClose,voltageLevel='low',address='',effectImage,reportFormat}:{
- name:string;roofs:RoofDesign[];pending:string[];onClose:()=>void;
+export function LayoutReport({name,roofs,onClose,voltageLevel='low',address='',effectImage,reportFormat}:{
+ name:string;roofs:RoofDesign[];onClose:()=>void;
  voltageLevel?:VoltageLevel;address?:string;effectImage?:string;reportFormat?:LayoutReportFormat;
 }){
  useDialog('.layout-report-dialog',true,onClose);
@@ -110,7 +110,6 @@ export function LayoutReport({name,roofs,pending,onClose,voltageLevel='low',addr
      <h1 id="layout-report-title">{reportFormat?.title??`${name} · ${tx('装机量报告')}`}</h1>
      <div className="layout-report-meta">
       <span>{dateStr}</span>
-      {pending.length>0&&<span role="status" title={pending.join('、')}>{tx('{0} 个区域待更新 · 按上次布置统计',pending.length)}</span>}
      </div>
     </header>
 
