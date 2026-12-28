@@ -19,7 +19,7 @@ export function resolveProjectName(name:string,fileName?:string){
 }
 export function summarize(id:string,p:WorkspaceFile,updatedAt:number,fileName?:string):RecentProject{
  const roofs=p.hasRegions===false?[]:p.roofs;
- return {id,name:resolveProjectName(p.name,fileName),address:p.address??'',capacity:projectStatistics(roofs).total.capacity,regions:roofs.length,updatedAt,fileName};
+ return {id,name:resolveProjectName(p.name,fileName),address:p.address??'',capacity:projectStatistics(roofs).total.capacity,regions:roofs.filter(r=>!r.shadingOnly).length,updatedAt,fileName};
 }
 function savedSummary(id:string,p:WorkspaceFile,fileName?:string):RecentProject{
  const summary=summarize(id,p,Date.now(),fileName);

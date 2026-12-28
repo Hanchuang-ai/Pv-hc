@@ -239,7 +239,7 @@ export function CanvasCapacityTable({roofs,projectName}:{roofs:RoofDesign[];proj
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{try{localStorage.setItem('pv.canvasCapacityOffset',JSON.stringify(offset));}catch{/* Browser storage may be unavailable. */}},[offset]);
  const rows=projectStatistics(roofs.filter(r=>!r.shadingOnly)).regions.map(r=>({
-  name:r.name,count:r.count,capacity:r.capacity,area:r.isCarport?r.carportArea:r.slopeArea,
+  id:r.id,name:r.name,count:r.count,capacity:r.capacity,area:r.isCarport?r.carportArea:r.slopeArea,
  }));
  const sum=(k:'count'|'capacity'|'area')=>rows.reduce((s,r)=>s+r[k],0);
  const style={...(size?{width:size.width,height:size.height}:{}),'--cap-scale':String(scale),transform:`translate(${offset.x}px,${offset.y}px)`} as CSSProperties;
@@ -264,7 +264,7 @@ export function CanvasCapacityTable({roofs,projectName}:{roofs:RoofDesign[];proj
   {projectName?.trim()&&<div className="canvas-capacity-project">{projectName.trim()}</div>}
   <table>
    <thead><tr><th scope="col">{tx('屋顶')}</th><th scope="col">{tx('数量')}</th><th scope="col">{tx('容量 kWp')}</th><th scope="col">{tx('面积 ㎡')}</th></tr></thead>
-   <tbody>{rows.map(r=><tr key={r.name}><td>{r.name}</td><td>{r.count}</td><td>{r.capacity.toFixed(2)}</td><td>{r.area.toFixed(0)}</td></tr>)}</tbody>
+   <tbody>{rows.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.count}</td><td>{r.capacity.toFixed(2)}</td><td>{r.area.toFixed(0)}</td></tr>)}</tbody>
    <tfoot><tr><td>{tx('合计')}</td><td>{sum('count')}</td><td>{sum('capacity').toFixed(2)}</td><td>{sum('area').toFixed(0)}</td></tr></tfoot>
   </table>
  </div>;

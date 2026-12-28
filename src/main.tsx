@@ -1250,7 +1250,7 @@ function App() {
           {viewOnly&&<section className="report-workflow">
             <div className="deliver-overview">
               <div className="deliver-hero" aria-label={tx('装机量')}><strong>{total.capacity.toFixed(1)}</strong><span>kWp</span></div>
-              <div className="deliver-sub">{hasSelection?roofs.length:0} {tx('个区域')} · {tx('{0} 块',total.count)}</div>
+              <div className="deliver-sub">{hasSelection?roofs.filter(r=>!r.shadingOnly).length:0} {tx('个区域')} · {tx('{0} 块',total.count)}</div>
             </div>
             {hasSelection&&(pending.length?<div className="report-readiness pending"><Icon name="info"/><span title={pending.join('、')}>{tx('{0} 个区域待更新，请先更新布置',pending.length)}</span></div>:<div className="report-readiness ready"><Icon name="check"/><span>{tx('布置已准备')}</span></div>)}
             <button type="button" className="primary-action report-primary" disabled={stress||running||!hasSelection} onClick={()=>openLayoutReport()}>{tx('预览报告')}</button>

@@ -16,7 +16,7 @@ import {projectStatistics} from './project-statistics';
 import {blankDocument,workspaceFromDocument} from './project-document';
 import {initialRegionForm} from './region-form';
 import {reshapeRegion} from './reshape-region';
-import {newRoof,type RoofDesign} from './roof-project';
+import {newRoof,totals,type RoofDesign} from './roof-project';
 import {readModuleLibrary} from './saved-module-library';
 import {reportReadiness} from './scheme-report';
 import {winterRays} from './solar';
@@ -206,6 +206,7 @@ describe('障碍建筑与仅作遮挡屋面',()=>{
   expect(stats.regions).toHaveLength(1);
   expect(stats.regions[0].id).toBe(pvRoof.id);
   expect(stats.total.roofArea).toBeCloseTo(24*24,6);
+  expect(totals([laidOut,{...obstacleBldg,arrays:laidOut.arrays}]).count).toBe(totals([laidOut]).count);
   expect(reportReadiness([obstacleBldg],.5)).toEqual([]);
 
   // Workspace persistence preserves shadingOnly and rejects shadingOnly on carports

@@ -55,7 +55,7 @@ export function projectBounds(roofs:RoofDesign[]) {
  const xs=points.map(p=>p.x),zs=points.map(p=>p.z),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
  return {x:(minX+maxX)/2,z:(minZ+maxZ)/2,width:maxX-minX,depth:maxZ-minZ};
 }
-export function totals(roofs:RoofDesign[]) {return roofs.reduce((s,r)=>{for(const a of r.arrays){s.count+=a.rows*a.columns;s.capacity+=a.rows*a.columns*(a.module??defaultModule).power/1000;}return s;},{count:0,capacity:0});}
+export function totals(roofs:RoofDesign[]) {return roofs.reduce((s,r)=>{if(r.shadingOnly)return s;for(const a of r.arrays){s.count+=a.rows*a.columns;s.capacity+=a.rows*a.columns*(a.module??defaultModule).power/1000;}return s;},{count:0,capacity:0});}
 export function useRoofProject(){
  const [roofs,setRoofs]=useState<RoofDesign[]>(()=>[newRoof()]);
  const [activeId,setActiveId]=useState('');
