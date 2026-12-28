@@ -6,7 +6,7 @@ import {tx} from './i18n';
 import {MAX_FLAT_TABLE_ROWS} from './project-limits';
 import {longRidgeAxis} from './roof-direction';
 import {defaultSolarCanopy} from './solar-canopy';
-export type RegionForm='flat'|'single'|'gable'|'multi-gable'|'single-carport'|'double-carport'|'solar-canopy'|'obstacle-building';
+export type RegionForm='flat'|'single'|'gable'|'multi-gable'|'single-carport'|'double-carport'|'solar-canopy'|'bipv'|'obstacle-building';
 export function initialRegionForm(region:RoofDesign,form:RegionForm):RoofDesign{
  if(form==='obstacle-building'){
   return applyRegionForm({...region,flatHeight:region.flatHeight??10,wallHeight:0},form,{creating:true});
@@ -23,6 +23,8 @@ export function initialRegionForm(region:RoofDesign,form:RegionForm):RoofDesign{
 export function applyRegionForm(region:RoofDesign,form:RegionForm,{creating=false}:{creating?:boolean}={}):RoofDesign{
  if(form!=='flat'&&region.canopyZones?.length)throw new Error(tx('请先删除屋面上的光伏棚，再更改屋面类型'));
  if(region.roof.outline&&(form==='single-carport'||form==='double-carport'||form==='solar-canopy'))throw new Error(tx('多段线轮廓仅支持平屋面、单坡屋面、双坡屋面、连坡屋面和障碍建筑'));
+ if(form==='bipv')return {...region,shadingOnly:undefined,pitch:undefined,carport:undefined,bipv:true,wallHeight:0,moduleSpec:region.moduleSpec.kind==='lightweight'?{...defaultModule}:region.moduleSpec,layoutOptions:{...region.layoutOptions,tableRows:Math.min(MAX_FLAT_TABLE_ROWS,region.layoutOptions.tableRows??1),layoutArea:undefined,layoutAreas:undefined,layoutAreaEnabled:undefined}};
+ if(region.bipv)region={...region,bipv:undefined};
  if(form==='solar-canopy')return {...region,shadingOnly:undefined,pitch:undefined,carport:structuredClone(defaultSolarCanopy),wallHeight:0,
   moduleSpec:region.moduleSpec.kind==='lightweight'?{...defaultModule}:region.moduleSpec,
   layoutOptions:{...region.layoutOptions,layoutArea:undefined,layoutAreas:undefined,layoutAreaEnabled:undefined}};

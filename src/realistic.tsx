@@ -151,7 +151,8 @@ export function instanceData(arrays: PVArray[]) {
     purlins: Instance[] = [],
     rafters: Instance[] = [],
     channels: Instance[] = [],
-    pads: Instance[] = [];
+    pads: Instance[] = [],
+    bipvSteel: Instance[] = [];
   for (const a of arrays) {
     const g = geometry(a),
       tilt = new T.Quaternion().setFromEuler(new T.Euler(g.tilt,0,g.roll)),
@@ -227,12 +228,12 @@ export function instanceData(arrays: PVArray[]) {
         for (let row = 0; row < rows; row++) {
           const rowZ = row * (g.l + gap) + (g.l - length)/2;
           for (const offset of [-.32*g.l, .32*g.l]) {
-            purlins.push({matrix: table.clone().multiply(matrix(0, PURLIN_Y, rowZ + offset, PURLIN_SIZE, g.width + 2*PURLIN_OVERHANG, PURLIN_SIZE, crossChannel))});
+          (a.bipv?bipvSteel:purlins).push({matrix: table.clone().multiply(matrix(0, PURLIN_Y, rowZ + offset, PURLIN_SIZE, g.width + 2*PURLIN_OVERHANG, PURLIN_SIZE, crossChannel))});
           }
         }
         for (const x of xs) {
           if (rafterLength) {
-            rafters.push({matrix: table.clone().multiply(matrix(x, RAFTER_Y, 0, .041, rafterLength, RACK_CHANNEL_DEPTH, slopeChannel))});
+            (a.bipv?bipvSteel:rafters).push({matrix: table.clone().multiply(matrix(x, RAFTER_Y, 0, .041, rafterLength, RACK_CHANNEL_DEPTH, slopeChannel))});
           }
         }
         for (const offset of zs) {
@@ -242,14 +243,14 @@ export function instanceData(arrays: PVArray[]) {
           for (const x of xs) {
             const base = a.elevation ?? 0;
             const h = Math.max(.01,y - base - padHeight);
-            channels.push({matrix: root.clone().multiply(matrix(x, base + padHeight + h / 2, z, .041, h, .052))});
+            (a.bipv?bipvSteel:channels).push({matrix: root.clone().multiply(matrix(x, base + padHeight + h / 2, z, .041, h, .052))});
             pads.push({matrix: root.clone().multiply(matrix(x, base + padHeight/2, z, FLAT_PAD_SIZE, padHeight, FLAT_PAD_SIZE))});
           }
         }
       }
     }
   }
-  return { frames, portrait, landscape, steel, purlins, rafters, channels, pads };
+  return { frames, portrait, landscape, steel, purlins, rafters, channels, pads, bipvSteel };
 }
 function Instances({
   data,
@@ -609,6 +610,7 @@ export function RealisticScene({
       <Instances data={data.purlins} material={resources.steel} profile={resources.purlinProfile} shadow={delivery}/>
       <Instances data={data.rafters} material={resources.steel} profile={resources.channelProfile} shadow={delivery}/>
       <Instances data={data.channels} material={resources.steel} profile={resources.channelProfile} shadow={delivery}/>
+      <Instances data={data.bipvSteel} material={resources.steel} shadow={delivery}/>
       <Instances data={data.pads} material={resources.pad} shadow={delivery}/>
       {[...contacts.values()].map(({site,contact,objects})=><group key={site.id} position={[site.x,0,site.z]} rotation={[0,site.yaw,0]}>
         {objects.map(object=><RoofContactMesh key={object.id} object={object} contact={contact} selected={!!selectedObjectIds?.includes(object.id)}/>)}

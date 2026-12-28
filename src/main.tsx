@@ -568,7 +568,7 @@ function App() {
       setFileMessage(r.overlap?tx('{0} 与其他区域重叠，请检查',created.name):tx('已复制 {0}',created.name));
     }catch(e){setFileMessage((e as Error).message);}
   };
-  const changeActiveRoofType=(kind:'flat'|'gable'|'single')=>{
+  const changeActiveRoofType=(kind:'flat'|'gable'|'single'|'bipv')=>{
     try{
       const nextRoof=applyGlobalLayoutSwitches(bindModule(applyRegionForm(active,kind)),projectDocument.layoutDefaults);
       setRoofs(rs=>rs.map(r=>r.id!==active.id?r:{...nextRoof,arrays:[],manualLayout:undefined,previous:null,layoutSignature:'',layoutMessage:''}));
@@ -1067,7 +1067,7 @@ function App() {
     setCreating(false);setDrawingIntent('create');setDrawingForm(form);
     if(baseImage&&!baseImage.metersPerPixel){setCalibration({mode:'rescale',base:baseImage});return;}
     const carport=form.endsWith('carport'),canopy=form==='solar-canopy',obstacleBuilding=form==='obstacle-building';
-    const prefix=canopy?tx('光伏棚'):carport?tx('车棚'):obstacleBuilding?tx('障碍建筑'):form==='multi-gable'?tx('连坡屋面'):tx('屋面');
+    const prefix=form==='bipv'?tx('水泥顶BIPV'):canopy?tx('光伏棚'):carport?tx('车棚'):obstacleBuilding?tx('障碍建筑'):form==='multi-gable'?tx('连坡屋面'):tx('屋面');
     let n=1;
     while(hasSelection&&roofs.some(r=>r.name===`${prefix} ${n}`))n++;
     const name=`${prefix} ${n}`;

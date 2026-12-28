@@ -5,7 +5,7 @@ import {tx} from './i18n';
 import {NewRegion} from './new-region';
 import type {RegionForm} from './region-form';
 
-type RoofShapeTarget='flat'|'gable'|'single';
+type RoofShapeTarget='flat'|'gable'|'single'|'bipv';
 type Props={
  locked?:boolean;
  layoutAction?:{run:()=>void;disabled:boolean;busy?:boolean;stale?:boolean;runAll?:()=>void;allDisabled:boolean};
@@ -21,6 +21,7 @@ function regionIcon(r:RoofDesign){
  if(r.shadingOnly)return 'obstacle-building';
  if(r.carport?.canopy)return 'solar-canopy';
  if(r.carport)return r.carport.double?'double-carport':'single-carport';
+ if(r.bipv)return 'bipv-roof';
  if(r.pitch?.kind==='gable'&&r.pitch.spans)return 'multi-gable-roof';
  return `${r.pitch?.kind??'flat'}-roof`;
 }
@@ -71,7 +72,7 @@ export function RegionBar(p:Props){
 
  const full=importing||running||p.roofs.length>=50;
  const canSwitchType=!active.carport&&!active.shadingOnly&&!active.pitch?.spans&&!!p.onChangeType;
- const currentShape:RoofShapeTarget=active.pitch?.kind??'flat';
+ const currentShape:RoofShapeTarget=active.bipv?'bipv':active.pitch?.kind??'flat';
 
  return <header inert={p.locked} className="region-context-header">
   <button type="button" className="icon-button header-back" title={tx('收起面板')} aria-label={tx('收起面板')} onClick={p.onCollapse}><Icon name="chevron-left"/></button>
@@ -101,7 +102,7 @@ export function RegionBar(p:Props){
       {canSwitchType&&<details className="region-type-menu">
        <summary><Icon name={`${currentShape}-roof`}/>{tx('屋面类型')}<Icon name="chevron"/></summary>
        <div>
-        {([['flat',tx('平屋面')],['gable',tx('双坡屋面')],['single',tx('单坡屋面')]] as const).map(([kind,label])=>(
+        {([['flat',tx('平屋面')],['bipv',tx('水泥顶BIPV')],['gable',tx('双坡屋面')],['single',tx('单坡屋面')]] as const).map(([kind,label])=>(
          <button key={kind} disabled={running||currentShape===kind} onClick={menuAction(()=>{menuRef.current?.removeAttribute('open');p.onChangeType!(kind);})}>
           <Icon name={`${kind}-roof`}/>{label}{currentShape===kind&&<Icon name="check"/>}
          </button>
