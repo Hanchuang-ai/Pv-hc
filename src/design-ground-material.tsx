@@ -30,13 +30,16 @@ export function DesignGroundMaterial({background,ground,width,depth,outline,cent
       if((previous.y>vGroundLocal.y)!=(next.y>vGroundLocal.y)&&vGroundLocal.x<previous.x+(vGroundLocal.y-previous.y)*vector.x/vector.y)inside=!inside;
       previous=next;
      }
-     float stroke=max(max(fwidth(vGroundLocal.x),fwidth(vGroundLocal.y)),1e-5);
-     coverage=smoothstep(-stroke,stroke,inside?edge:-edge);
-    }
-    diffuseColor.rgb=mix(diffuseColor.rgb,workColor,coverage);
+    float stroke=max(max(fwidth(vGroundLocal.x),fwidth(vGroundLocal.y)),1e-5);
+    coverage=smoothstep(-stroke,stroke,inside?edge:-edge);
+   }
+   diffuseColor.rgb=mix(diffuseColor.rgb,workColor,coverage);
+   float groundGrain=fract(sin(dot(floor(vGroundLocal*2.4),vec2(12.9898,78.233)))*43758.5453);
+   float groundStain=0.5+0.5*sin(vGroundLocal.x*.08+vGroundLocal.y*.05);
+   diffuseColor.rgb*=0.975+0.035*groundGrain+0.02*groundStain;
    `);
   };
-  m.customProgramCacheKey=()=> 'pvlane-single-design-ground-v2';
+  m.customProgramCacheKey=()=> 'pvlane-single-design-ground-v3';
   return m;
  },[background,ground,width,depth,outline,centerX,centerZ]);
  useEffect(()=>()=>material.dispose(),[material]);
