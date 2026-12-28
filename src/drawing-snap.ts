@@ -67,45 +67,19 @@ export function snapDrawingPoint(point:Point,outlines:Point[][],unit:number,axis
 /**
  * Align a polygon vertex against ONLY the vertices of the same polygon,
  * along screen horizontal/vertical axes (respecting canvas rotation `angleRad`).
- * Supports dual-axis intersection snapping and optional orthogonal lock (`orthoFrom`).
+ * Supports dual-axis intersection snapping; drawing angles are otherwise free.
  */
 export function snapPolygonPoint(
  point:Point,
  vertices:readonly Point[],
  unit:number,
  angleRad=0,
- orthoFrom?:Point,
 ):PolygonSnap|undefined{
  const {u,v}=rotatedBasis(angleRad);
  const toUV=(p:Point)=>({u:dot(p,u),v:dot(p,v)});
  const fromUV=(cu:number,cv:number):Point=>add(scale(u,cu),scale(v,cv));
  const {u:pu,v:pv}=toUV(point);
  const tol=guideRadius*unit;
-
- if(orthoFrom){
-  const prev=toUV(orthoFrom);
-  const horizontal=Math.abs(pu-prev.u)>=Math.abs(pv-prev.v);
-  let targetU=horizontal?pu:prev.u;
-  let targetV=horizontal?prev.v:pv;
-  let match:Point|undefined,bestGap=tol,bestDist=Infinity;
-  for(const vertex of vertices){
-   if(distance(vertex,orthoFrom)<1e-8)continue;
-   const uv=toUV(vertex);
-   const gap=horizontal?Math.abs(uv.u-targetU):Math.abs(uv.v-targetV);
-   const dist=distance(vertex,point);
-   if(gap<=tol&&(gap<bestGap-1e-9||(Math.abs(gap-bestGap)<=1e-9&&dist<bestDist))){
-    match=vertex;bestGap=gap;bestDist=dist;
-   }
-  }
-  const guides:SnapGuide[]=[];
-  if(match){
-   const uv=toUV(match);
-   if(horizontal)targetU=uv.u;else targetV=uv.v;
-  }
-  const snapped=fromUV(targetU,targetV);
-  if(match)guides.push({from:match,to:snapped,axis:horizontal?'vertical':'horizontal'});
-  return {point:snapped,guides};
- }
 
  if(!vertices.length)return;
  let uMatch:Point|undefined,uGap=tol,uDist=Infinity;

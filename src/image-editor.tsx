@@ -104,7 +104,6 @@ export function ImageEditor({allowRoofDimensions=false,toolbarAnchor='roof',layo
  const exactRect=(rect:DrawingRect,metersPerUnit=1)=>showDimensions&&dimensionsValid&&rect.firstEdgeSide
   ?resizeDrawnRoof(rect,rect.firstEdgeSide,dimensions.length===''?undefined:Number(dimensions.length)/metersPerUnit,dimensions.width===''?undefined:Number(dimensions.width)/metersPerUnit)
   :rect;
- const orthoPolygon=polygonMode&&!cropping&&!layoutArea&&tool==='roof'&&active.pitch?.kind==='gable';
  const snapTargets=useMemo(()=>{
   if(!hasContext||!base.metersPerPixel)return [];
   if(tool==='obstacle'||tool==='keepout'||layoutArea){
@@ -119,8 +118,8 @@ export function ImageEditor({allowRoofDimensions=false,toolbarAnchor='roof',layo
    return {point:currentPoints[0],guides:[] as SnapGuide[],closing:true};
   }
   if(skipSnap)return {point:raw,guides:[] as SnapGuide[],closing:false};
-  const alignment=snapPolygonPoint(raw,currentPoints,unit,viewRad,orthoPolygon&&currentPoints.length?currentPoints.at(-1):undefined);
-  const snap=cropping||orthoPolygon?alignment:snapAlignedOutline(raw,alignment,drawingTargets,unit,viewRad);
+  const alignment=snapPolygonPoint(raw,currentPoints,unit,viewRad);
+  const snap=cropping?alignment:snapAlignedOutline(raw,alignment,drawingTargets,unit,viewRad);
   return snap?{...snap,closing:false}:{point:raw,guides:[] as SnapGuide[],closing:false};
  };
  const rectangleSnap=(prev:Point|undefined,p:Point):{point:Point;guides?:SnapGuide[]}|undefined=>

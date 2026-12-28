@@ -41,14 +41,6 @@ describe('2D outline snapping',()=>{
   expect(snap!.point.z).toBeCloseTo(110,6);
   expect(snap!.guides.map(g=>g.axis).sort()).toEqual(['horizontal','vertical']);
 
-  // Orthogonal-locked polygon drawing snaps free coordinate to point 0
-  const ortho=snapPolygonPoint({x:4,z:112},polygon,1,0,polygon[4]);
-  expect(ortho).toBeDefined();
-  expect(ortho!.point.x).toBeCloseTo(0,6);
-  expect(ortho!.point.z).toBeCloseTo(110,6);
-  expect(ortho!.guides).toHaveLength(1);
-  expect(ortho!.guides[0].axis).toBe('vertical');
-
   // Rotated canvas (30 deg): screen horizontal axis is (cos 30, -sin 30)
   const rad=30*Math.PI/180;
   const p0={x:0,z:0};
