@@ -11,8 +11,6 @@ import {tx} from './i18n';
 export type RoofDesign = {
   northAngle?:number;
   shadingOnly?:boolean;
-  /** 水泥顶屋面 BIPV：水泥墩 + 方管支架（阳光房式）。 */
-  bipv?:boolean;
   edgeOverride?:number; ridgeEdgeOverride?:number;
   carport?:CarportOptions;
   canopyZones?:RoofCanopy[];

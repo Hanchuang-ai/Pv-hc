@@ -10,7 +10,7 @@ import {defaultSolarCanopy,validSolarCanopy,type SolarCanopy} from './solar-cano
 
 export type RoofCanopy={id:string;outline:Point[];yaw:number;settings:SolarCanopy;edge:number;module?:ModuleSpec};
 
-export const canHostCanopies=(roof:RoofDesign)=>!roof.pitch&&!roof.carport&&!roof.shadingOnly&&!roof.bipv;
+export const canHostCanopies=(roof:RoofDesign)=>!roof.pitch&&!roof.carport&&!roof.shadingOnly;
 
 export const roofCanopyName=(index:number)=>tx('光伏棚 {0}',index+1);
 

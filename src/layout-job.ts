@@ -22,7 +22,6 @@ export function planLayout({roofs,edges,activeId}:LayoutJob){
    alignment:options.alignment??DEFAULT_WORKBENCH_ALIGNMENT,...roofLayoutEdges(r,edges),
    carport:r.carport,pitch:r.pitch,module:r.moduleSpec,wallHeight:r.wallHeight,
    roofYaw:geographicYaw(r),limit:remaining},neighborShadowCasters(r,sources));
-  if(r.bipv)result.arrays=result.arrays.map(a=>({...a,bipv:true}));
   remaining-=result.count;
   results.set(r.id,result);
  }

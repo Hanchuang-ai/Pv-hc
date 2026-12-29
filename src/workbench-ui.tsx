@@ -28,7 +28,6 @@ const roofPaths:Record<string,string>={
  'single-roof':'M3 10l18 -5 M5 9.5v10.5h14V5.5',
  'gable-roof':'M3 11l9 -7l9 7 M5 10v10h14V10',
  'multi-gable-roof':'M2 12l5 -5l5 5l5 -5l5 5 M4 11v9h16v-9',
-  'bipv-roof':'M3 12h18 M5 12v8h14v-8 M6 12l6 -5l6 5 M9 15h6v2H9z',
  'obstacle-building':'M4 20h16 M6 20V5h12v15 M6 10l5 -5 M6 16l11 -11 M10 20l8 -8',
  'level-view':'M4.5 9.5a1.5 1.5 0 0 1 1.5 -1.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1 -1.5 1.5h-8a1.5 1.5 0 0 1 -1.5 -1.5z M10 4a8 8 0 0 1 9.5 7.8 M17.2 9.5l2.3 2.5l2.2 -2.6',
  'horizon-pick':'M3.5 7.5h17a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-17a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1z M7.5 7.5v2.8a2.7 2.7 0 0 0 2.7 2.7h3.6a2.7 2.7 0 0 0 2.7 -2.7V7.5 M12 10.1v.4',

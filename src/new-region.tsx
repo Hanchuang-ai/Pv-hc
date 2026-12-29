@@ -24,7 +24,6 @@ export function NewRegion({onCreate,onClose}:{onCreate:(form:RegionForm)=>void;o
  },[]);
  const primaryItems:[RegionForm,string,string][]=[
   ['flat',tx('平屋面'),'flat-roof'],
-  ['bipv',tx('水泥顶BIPV'),'bipv-roof'],
   ['gable',tx('双坡屋面'),'gable-roof'],
   ['single-carport',tx('单向车棚'),'single-carport'],
   ['double-carport',tx('双向车棚'),'double-carport'],

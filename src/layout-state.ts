@@ -57,7 +57,6 @@ export function layoutSignatureFor(r:RoofDesign,edges:Edges,roofs?:readonly Roof
   ...(r.carport?.double&&!r.carport.canopy?{carportGutterRevision:1}:{}),
   ...(r.carport&&!r.carport.canopy?{carportFootprintRevision:2}:{}),
   ...(r.canopyZones?.length?{canopyZones:r.canopyZones,...(r.wallHeight>0?{roofCanopyParapetRevision:1}:{})}:{}),
-  ...(r.bipv?{bipv:true}:{}),
   ...(r.pitch?.kind==='gable'&&r.obstacles.some(o=>o.kind==='keepout')?{gableAlignmentRevision:2}:{}),
   pitch:r.pitch,carport:r.carport&&{...r.carport,frame:undefined},globalEdge:edge,
   ...(r.pitch&&ridgeEdge!==edge?{ridgeEdge}:{}),

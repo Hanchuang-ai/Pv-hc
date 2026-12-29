@@ -13,8 +13,6 @@ export type Params = {
   /** Height retained when shading removes the lower rows of a connected table. */
   tableHeightOffset?:number;
   mounting?:"carport"|"canopy";
-  /** 水泥顶屋面 BIPV：水泥墩 + 方管支架（阳光房式）布置。 */
-  bipv?:boolean;
   canopyPlan?:CanopyPlan;
   canopyZoneId?:string;
   elevation?:number;
@@ -85,7 +83,6 @@ export function valid(p: Params) {
     (p.frontHeight===undefined||(Number.isFinite(p.frontHeight)&&p.frontHeight>=.2&&p.frontHeight<=10)) &&
     (p.tableHeightOffset===undefined||(p.connectedRows===true&&Number.isFinite(p.tableHeightOffset)&&p.tableHeightOffset>=0)) &&
     (p.mounting===undefined||p.mounting==="carport"||p.mounting==="canopy"&&!!p.surface) &&
-    (p.bipv===undefined||typeof p.bipv==='boolean') &&
     (p.canopyPlan===undefined||p.mounting==="canopy"&&validCanopyPlan(p.canopyPlan)) &&
     (p.canopyZoneId===undefined||p.mounting==="canopy"&&typeof p.canopyZoneId==='string'&&!!p.canopyZoneId&&!p.canopyZoneId.includes('/')) &&
     (p.carportFrame===undefined||p.carportFrame==="curved") &&
