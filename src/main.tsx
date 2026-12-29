@@ -740,6 +740,7 @@ function App() {
         const c=active.carport.canopy,index=canopyDirections.indexOf(c.direction);
         updateCarport({...active.carport,canopy:{...c,direction:canopyDirections[(index+1)%canopyDirections.length]}});
       }else if(active.carport)updateCarport({...active.carport,startEnd:active.carport.startEnd==='end'?'start':'end'});
+      else if(active.pitch?.kind==='gable'&&layoutOptions.raisedGable)setLayoutOptions({...layoutOptions,raisedGable:{...layoutOptions.raisedGable,reverse:!layoutOptions.raisedGable.reverse}});
       else if(layoutOptions.azimuth!==undefined)setLayoutOptions({...layoutOptions,azimuth:normalizeAzimuth(layoutOptions.azimuth+90)});
       else{
         const currentEdge=resolvedRoofEdge(layoutOptions,active.roof)??(layoutDirection(layoutOptions)+2)%4;

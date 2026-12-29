@@ -1,3 +1,5 @@
+import {raisedSides} from './raised-gable';
+import {PITCHED_PANEL_OFFSET} from './domain';
 import {MAX_PROJECT_PANELS} from './project-limits';
 import {corners,initial,overlaps,validModule,defaultModule,type Obstacle,type Params,type PVArray} from './domain';
 import {gableSpans,roofGradient,roofHeight,validPitch} from './pitched-roof';
@@ -38,10 +40,14 @@ export function standardPitchedLayout(roof:Footprint,objects:Obstacle[],o:Layout
  // ridge: setback at the ridge (gable) or the high side (single slope); o.edge: everywhere else (including interior gutters).
  const p=o.pitch!,ridge=o.ridgeEdge??o.edge,m=o.module??defaultModule,rows=o.tableRows??1,limit=o.limit??MAX_PROJECT_PANELS;
  if(!validPitch(p,roof)||!validModule(m)||![roof.width,roof.depth,o.edge,ridge,o.gap,o.rowGap??0].every(Number.isFinite)||roof.width<=0||roof.depth<=0||o.edge<0||ridge<0||o.gap<0||(o.rowGap??0)<0||!Number.isInteger(rows)||rows<1||rows>6||!Number.isInteger(o.maxColumns)||o.maxColumns<1||o.maxColumns>100||!Number.isInteger(limit)||limit<0||limit>MAX_PROJECT_PANELS)throw new Error(tx('标准组件坡面布置参数无效'));
- const turned=!o.portrait,local=(x:number,z:number)=>turned?{x:-z,z:x}:{x,z};
+ const raised=p.kind==='gable'&&!p.spans?.length&&o.raisedGable?raisedSides(o):undefined;
+ const forward=raised&&o.raisedGable!.reverse?-1:1;
+ const turned=raised?p.axis==='x':!o.portrait,local=(x:number,z:number)=>turned?{x:-z,z:x}:{x,z};
  const roofW=turned?roof.depth:roof.width,roofD=turned?roof.width:roof.depth;
  const arrays:PVArray[]=[];let count=0;
- const result=(capped=false)=>({arrays,count,capped,rowGap:o.rowGap??0,actual:o.rowGap??0,recommended:0,shortened:false});
+ const actual=raised?raised.facing.gap:o.rowGap??0;
+ const recommended=raised?.facing.recommended??0;
+ const result=(capped=false)=>({arrays,count,capped,rowGap:actual,actual,recommended,shortened:actual<recommended});
  const centered=p.kind==='gable'&&(o.alignment??'center')==='center';
  const slopeAcrossBands=(p.axis==='z')!==turned;
  const flipWork=turned&&p.axis==='x';
@@ -50,8 +56,10 @@ export function standardPitchedLayout(roof:Footprint,objects:Obstacle[],o:Layout
 
  for(let spanIndex=0;spanIndex<spans.length;spanIndex++){
   const sp=spans[spanIndex],mid=(sp.start+sp.end)/2,slope=sp.percent/100;
+  for(const direction of (raised?[forward,-forward]:[0])){
+  const sidePlan=raised&&(direction===forward?raised.facing:raised.back);
   const kx=slopeAcrossBands?1:1/Math.sqrt(1+slope*slope);
-  const kz=slopeAcrossBands?1/Math.sqrt(1+slope*slope):1;
+  const kz=sidePlan?.k??(slopeAcrossBands?1/Math.sqrt(1+slope*slope):1);
   const w=m.width*kx,rowPitch=(m.length+m.gap)*kz,colPitch=w+m.gap*kx;
   const workLo=flipWork?-sp.end:sp.start,workHi=flipWork?-sp.start:sp.end,workMid=flipWork?-mid:mid;
 
@@ -66,7 +74,7 @@ export function standardPitchedLayout(roof:Footprint,objects:Obstacle[],o:Layout
     }
     if(!bandRows)break;
     bands.push({z:cursor+direction*depth/2,rows:bandRows,depth,direction});
-    cursor+=direction*(depth+(o.rowGap??0)*kz);
+    cursor+=direction*(depth+(sidePlan?.gap??(o.rowGap??0)*kz));
    }
    return bands;
   };
@@ -82,6 +90,13 @@ export function standardPitchedLayout(roof:Footprint,objects:Obstacle[],o:Layout
   };
   const arrayAt=(x:number,z:number,r:number,cols:number)=>{
    const c=local(x,z),grad=roofGradient(p,c.x,c.z);
+   if(sidePlan){
+    const deck=roofHeight(roof,p,c.x,c.z),half=(r*m.length+(r-1)*m.gap)*kz/2;
+    const height=deck+o.raisedGable!.front+half*(sidePlan.tan-sidePlan.grade)-PITCHED_PANEL_OFFSET;
+    return {...initial,...c,module:{...m},rows:r,columns:cols,connectedRows:true,portrait:true,
+     azimuth:((turned?270:180)+(forward===1?0:180))%360,tilt:0,
+     seamRack:{deck,grade:sidePlan.grade},surface:{sx:0,sz:-sidePlan.tan,height}};
+   }
    return {...initial,...c,module:{...m},rows:r,columns:cols,connectedRows:true,portrait:true,azimuth:turned?270:180,tilt:0,surface:{sx:turned?grad.sz:grad.sx,sz:turned?-grad.sx:grad.sz,height:roofHeight(roof,p,c.x,c.z)}};
   };
   const cellValid=(x:number,chosenZ:number,chosen:number)=>{
@@ -248,7 +263,10 @@ export function standardPitchedLayout(roof:Footprint,objects:Obstacle[],o:Layout
   const columnGroups:number[][]=[];
   if(slopeAcrossBands){
    if(p.kind==='gable'){
-    bands=[...makeBands(workMid-ridge,workLo+o.edge,-1),...makeBands(workMid+ridge,workHi-o.edge,1)];
+    if(raised){
+     const inset=direction===forward?ridge:raised.setback;
+     bands=makeBands(workMid+direction*inset,direction===1?workHi-o.edge:workLo+o.edge,direction===1?1:-1);
+    }else bands=[...makeBands(workMid-ridge,workLo+o.edge,-1),...makeBands(workMid+ridge,workHi-o.edge,1)];
    }else{
     const high=turned?-p.high:p.high;
     bands=high>0?makeBands(roofD/2-ridge,-roofD/2+o.edge,-1):makeBands(-roofD/2+ridge,roofD/2-o.edge,1);
@@ -284,6 +302,7 @@ export function standardPitchedLayout(roof:Footprint,objects:Obstacle[],o:Layout
    }
    flush();
   }
+ }
  }
  return result();
 }

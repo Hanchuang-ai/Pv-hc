@@ -189,6 +189,25 @@ export function instanceData(arrays: PVArray[]) {
       (a.portrait ? portrait : landscape).push({ matrix: glass });
       // Carports are seen from below: show the cells through the back glass, as bifacial modules look on site.
       if (a.mounting === 'carport') (a.portrait ? portrait : landscape).push({ matrix: world.clone().multiply(matrix(0, -0.019, 0, g.w - 0.034, g.l - 0.034, 1, backRotation)) });
+      if(a.seamRack){
+        // Schematic seam clips, uprights, inclined rails and transverse purlins.
+        // Keep the schematic rail stack within the 50 mm minimum clearance.
+        const stack=Math.min(.072,Math.max(.038,(a.surface!.height+.045-a.seamRack.deck-
+          Math.abs(a.surface!.sz+a.seamRack.grade)*g.depth/2)*.85));
+        const layer=(stack-.018)/2;
+        for(const x of [-g.w*.34,g.w*.34]){
+          steel.push({matrix:world.clone().multiply(matrix(x,-stack+layer/2,0,.035,layer,g.l*.84))});
+          for(const z of [-g.l*.32,g.l*.32]){
+            const top=new T.Vector3(x,-stack,z).applyMatrix4(local);
+            const base=a.seamRack.deck-a.seamRack.grade*top.z;
+            const clip=Math.min(.035,Math.max(0,top.y-base));
+            if(clip>0)steel.push({matrix:root.clone().multiply(matrix(top.x,base+clip/2,top.z,.075,clip,.09))});
+            const h=top.y-base-clip;
+            if(h>0)steel.push({matrix:root.clone().multiply(matrix(top.x,base+clip+h/2,top.z,.04,h,.04))});
+          }
+        }
+        for(const z of [-g.l*.32,g.l*.32])steel.push({matrix:world.clone().multiply(matrix(0,-.018-layer/2,z,g.w,layer,.04))});
+      }
       if(a.mounting === 'carport' && !a.surface) {
       for (const z of [-g.l * 0.32, g.l * 0.32]) {
         steel.push({matrix: world.clone().multiply(matrix(0, -.054, z, g.w + .018, .045, .065))});

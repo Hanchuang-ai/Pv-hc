@@ -18,7 +18,7 @@ export function projectStatistics(roofs:RoofDesign[]){
   for(const a of r.arrays){
    const m=a.module??defaultModule,n=a.rows*a.columns,kw=n*m.power/1000,o=panelOrientation({...worldArray(a,r),azimuth:worldArray(a,r).azimuth-(r.northAngle??0)}),g=geometry(a);
    if(m.kind==='lightweight')lightweightCapacity+=kw;else standardCapacity+=kw;
-   count+=n;capacity+=kw;moduleArea+=n*m.width*m.length*o.projection;occupiedArea+=n*m.width*m.length*o.projection*(a.hostObstacleId?1:a.surface?Math.sqrt(1+a.surface.sx**2+a.surface.sz**2):Math.sqrt(1+((r.pitch?.percent??0)/100)**2));
+   count+=n;capacity+=kw;moduleArea+=n*m.width*m.length*o.projection;occupiedArea+=n*m.width*m.length*o.projection*(a.hostObstacleId?1:a.seamRack?Math.hypot(1,a.seamRack.grade):a.surface?Math.sqrt(1+a.surface.sx**2+a.surface.sz**2):Math.sqrt(1+((r.pitch?.percent??0)/100)**2));
    if(r.carport){
     carportArea+=g.width*g.depth;
     if(r.carport.double&&!r.carport.canopy){const key=JSON.stringify([a.azimuth,a.rows,a.azimuth===270?a.x:a.z]);const entry=wings.get(key)??{area:0,depth:g.depth,number:0,gap:m.gap/Math.sqrt(1+(a.surface?.sx??0)**2)};entry.number++;wings.set(key,entry);}

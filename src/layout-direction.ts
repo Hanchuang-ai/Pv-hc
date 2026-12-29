@@ -66,11 +66,15 @@ function arrayMarkerPlacement(r:RoofDesign,roofCenter:Point):BadgePlacement{
 }
 
 export function layoutMarker(r:RoofDesign,anchorToArrays=false):LayoutMarker|undefined{
- if(r.pitch||r.moduleSpec.kind==='lightweight')return;
+ const raised=r.pitch?.kind==='gable'&&!r.pitch.spans?r.layoutOptions.raisedGable:undefined;
+ if(r.pitch&&!raised||r.moduleSpec.kind==='lightweight')return;
  const length=directionMarkerLength(r.roof.width,r.roof.depth),head=length*.28;
  let map=(x:number,z:number)=>({x,z}),start=-length/2,end=length/2,edge:number[]|undefined;
  const canopy=isSolarCanopy(r.carport)?r.carport:undefined;
- if(canopy){map=solarCanopyProfile(r.roof,canopy,geographicYaw(r)).toRoof;
+ if(raised){
+  const sign=raised.reverse?-1:1;
+  map=(x,z)=>r.pitch!.axis==='x'?{x:-z*sign,z:x*sign}:{x:x*sign,z:z*sign};
+ }else if(canopy){map=solarCanopyProfile(r.roof,canopy,geographicYaw(r)).toRoof;
  }else if(r.carport){const turned=!r.layoutOptions.portrait,sign=r.carport.startEnd==='end'?-1:1,d=turned?r.roof.width:r.roof.depth,w=turned?r.roof.depth:r.roof.width;
  map=(x,z)=>turned?{x:-z*sign,z:x}:{x,z:z*sign};start=-d/2;end=start+length;edge=[-w/2,start,w/2,start];
  }else{const angle=(localLayoutAzimuth({...r.layoutOptions,roofYaw:geographicYaw(r)},r.roof)-180)*Math.PI/180;map=(x,z)=>({x:x*Math.cos(angle)-z*Math.sin(angle),z:x*Math.sin(angle)+z*Math.cos(angle)});}
@@ -83,7 +87,7 @@ export function layoutMarker(r:RoofDesign,anchorToArrays=false):LayoutMarker|und
  const tip=world(0,end),left=world(-length*8/17,start),notch=world(0,start+length*4/17),right=world(length*8/17,start);
  const outline=[[...tip,...left],[...left,...notch],[...notch,...right],[...right,...tip]];
  const marker:LayoutMarker={id:r.id,segments:[[...world(0,start),...tip],...outline],outline,head:[],badgePlacement};
- const index=canopy?canopyDirections.indexOf(canopy.canopy.direction)-2:resolvedRoofEdge(r.layoutOptions,r.roof);
+ const index=raised?undefined:canopy?canopyDirections.indexOf(canopy.canopy.direction)-2:resolvedRoofEdge(r.layoutOptions,r.roof);
  if(index!==undefined){
   const boundary=corners({x:r.x,z:r.z,yaw:r.yaw,...r.roof});
   if(index>=0&&index<boundary.length){
