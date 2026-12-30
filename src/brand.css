@@ -1,9 +1,9 @@
-/* Qlayo brand: the PV mark supplied by the user. */
-.qlayo-brand{display:inline-flex;align-items:center;gap:14px;white-space:nowrap;flex-shrink:0;color:#151515}
-.qlayo-brand>.qlayo-logo{display:block;width:auto;height:44px;object-fit:contain;flex-shrink:0}
-.qlayo-pro{align-self:center;margin-left:0;font:500 9px/1.4 var(--pv-font-sans);letter-spacing:.06em;color:var(--pv-text-secondary)}
-.start-brand .qlayo-brand>.qlayo-logo{width:auto;height:52px}
+/* Pv-hc brand: the PV mark supplied by the user. */
+.pv-hc-brand{display:inline-flex;align-items:center;gap:14px;white-space:nowrap;flex-shrink:0;color:#151515}
+.pv-hc-brand>.pv-hc-logo{display:block;width:auto;height:44px;object-fit:contain;flex-shrink:0}
+.pv-hc-pro{align-self:center;margin-left:0;font:500 9px/1.4 var(--pv-font-sans);letter-spacing:.06em;color:var(--pv-text-secondary)}
+.start-brand .pv-hc-brand>.pv-hc-logo{width:auto;height:52px}
 .start-brand{top:18px;left:28px}
-.icon-rail .rail-brand.qlayo-rail-brand{background:transparent;border-radius:0;color:#151515;cursor:default}
-.qlayo-rail-brand .qlayo-mark{display:block;width:28px;height:24px;object-fit:contain}
-@media(max-width:700px){.start-brand{left:20px;top:12px}.start-brand .qlayo-brand{gap:8px}.start-brand .qlayo-brand>.qlayo-logo{width:auto;height:42px}}
+.icon-rail .rail-brand.pv-hc-rail-brand{background:transparent;border-radius:0;color:#151515;cursor:default}
+.pv-hc-rail-brand .pv-hc-mark{display:block;width:28px;height:24px;object-fit:contain}
+@media(max-width:700px){.start-brand{left:20px;top:12px}.start-brand .pv-hc-brand{gap:8px}.start-brand .pv-hc-brand>.pv-hc-logo{width:auto;height:42px}}

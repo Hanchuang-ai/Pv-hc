@@ -1,6 +1,6 @@
-# Qlayo Core
+# Pv-hc
 
-Qlayo Core 是面向屋面和车棚的光伏布置与实景预览工具。可导入图片或单页 PDF，也可在空白画布上绘制。完成布置后，可以查看 2D／3D、检查日照与阴影、下载布置图或打印布局报告。
+Pv-hc 是面向屋面和车棚的光伏布置与实景预览工具。可导入图片或单页 PDF，也可在空白画布上绘制。完成布置后，可以查看 2D／3D、检查日照与阴影、下载布置图或打印布局报告。
 
 ## 最近更新
 
@@ -25,8 +25,8 @@ Qlayo Core 是面向屋面和车棚的光伏布置与实景预览工具。可导
 需要 Node.js 22.13 或更新版本。请使用桌面 Chrome 或 Edge 编辑和保存项目。文件保存依赖浏览器的文件选择器，请通过 localhost 或 HTTPS 打开应用。手机可打开已有项目并查看布置报告。
 
 ```sh
-git clone https://github.com/Hanchuang-ai/Qlayo-hc.git
-cd Qlayo-hc
+git clone https://github.com/Hanchuang-ai/Pv-hc.git
+cd Pv-hc
 npm ci
 npm run dev
 ```
@@ -45,12 +45,12 @@ npm run preview
 
 ## Windows 桌面版
 
-在 Windows x64 上运行 `npm ci` 后执行 `npm run desktop:pack`。`release/` 中会生成 `Qlayo-Core-<版本>-Windows-x64-Setup.exe` 和免安装 ZIP。
+在 Windows x64 上运行 `npm ci` 后执行 `npm run desktop:pack`。`release/` 中会生成 `Pv-hc-<版本>-Windows-x64-Setup.exe` 和免安装 ZIP。
 
-安装后可从开始菜单或桌面启动。使用免安装版时，完整解压 ZIP，再运行目录里的 `Qlayo Core.exe`。两种方式都无需预装 Node.js 或 Git。桌面版独立保存最近项目，浏览器中的已有项目可先保存为 JSON，再在桌面版打开。Windows 程序未配置发布者代码签名。
+安装后可从开始菜单或桌面启动。使用免安装版时，完整解压 ZIP，再运行目录里的 `Pv-hc.exe`。两种方式都无需预装 Node.js 或 Git。桌面版独立保存最近项目，浏览器中的已有项目可先保存为 JSON，再在桌面版打开。Windows 程序未配置发布者代码签名。
 
 ## 使用许可
 
-Qlayo Core 源码公开，沿用 PVLANE 的 PolyForm Noncommercial License 1.0.0 和商业展示补充许可。允许非商业使用，也允许在商业场合演示软件和展示其输出。收费开发、软件交付、托管等商业用途须按条款取得书面授权。
+Pv-hc 源码公开，沿用 PVLANE 的 PolyForm Noncommercial License 1.0.0 和商业展示补充许可。允许非商业使用，也允许在商业场合演示软件和展示其输出。收费开发、软件交付、托管等商业用途须按条款取得书面授权。
 
 许可范围详见 [英文完整条款](LICENSE.md) 和 [中文参考](LICENSE.zh-CN.md)。第三方素材和依赖各自适用其许可，见 [第三方声明](THIRD-PARTY-NOTICES.md)。

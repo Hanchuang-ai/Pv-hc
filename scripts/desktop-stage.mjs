@@ -9,7 +9,7 @@ const { name, version, description, license } = JSON.parse(await readFile(source
 await rm(stage, { recursive: true, force: true });
 await mkdir(destination('electron/'), { recursive: true });
 await cp(source('dist/'), destination('dist/'), { recursive: true });
-for (const name of ['main.cjs', 'preload.cjs', 'qlayo.ico']) {
+for (const name of ['main.cjs', 'preload.cjs', 'pv-hc.ico']) {
   await cp(source('electron/' + name), destination('electron/' + name));
 }
 await writeFile(destination('package.json'), JSON.stringify({

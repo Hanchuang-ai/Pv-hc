@@ -1,4 +1,4 @@
-/** Random id. crypto.randomUUID only exists on https or this PC; office PCs may open Qlayo over plain http. */
+/** Random id. crypto.randomUUID only exists on https or this PC; office PCs may open Pv-hc over plain http. */
 export function newId():string{
  if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
  const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;

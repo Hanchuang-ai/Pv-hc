@@ -1,4 +1,4 @@
-# Qlayo Core 简明使用指南
+# Pv-hc 简明使用指南
 
 用桌面 Chrome 或 Edge 打开工作台。源码启动方法见 [项目首页](../README.md)。
 

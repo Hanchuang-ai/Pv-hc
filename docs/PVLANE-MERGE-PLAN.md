@@ -1,7 +1,7 @@
-# Qlayo Core × PVLANE 合并分析
+# Pv-hc × PVLANE 合并分析
 
-- 当前项目：`qinzeiwang/Qlayo-core` @ `133a63b`（0.1.3，`src` 202 个模块 / 34 个测试文件）
-- 参考方案：`qinzeiwang/pvlane-os` @ 0.3.0（`src` 129 个模块 / 45 个测试文件），本地副本 `E:/_qlayo_ref/pvlane-os`
+- 当前项目：`qinzeiwang/Pv-hc` @ `133a63b`（0.1.3，`src` 202 个模块 / 34 个测试文件）
+- 参考方案：`qinzeiwang/pvlane-os` @ 0.3.0（`src` 129 个模块 / 45 个测试文件），本地副本 `E:/_pv-hc_ref/pvlane-os`
 - 判定口径：每个功能点按 **入口 → 参数 → 状态流转 → 操作路径 → 异常处理** 五维比对，差异分为四类：**缺失（L）／弱化（W）／等价（E）／超越（S）**
 - 本文只做分析与方案，**未修改任何代码**；合并动作需按第 6 节分批执行
 
@@ -16,13 +16,13 @@
 | M5 | 离线桌面许可与用户激活闸门 | 发行合规 | 取决于发行方式 | 高 | 需产品决策 |
 | N1–N4 | 双引擎、UI 结构、参数上限、入口层级 | — | — | — | **不建议合并** |
 
-一句话结论：Qlayo Core 在产品面上已是 PVLANE 的超集（车棚、实景匹配、i18n、最近项目、邻栋遮挡、测距、多选）；真正值得从 PVLANE 合并回来的只有 **4 项**——其中 3 项是"Qlayo 改写过但丢了语义/能力"，1 项是测试资产。其余同名模块多为重命名后的等价实现，回退合并反而倒退。
+一句话结论：Pv-hc 在产品面上已是 PVLANE 的超集（车棚、实景匹配、i18n、最近项目、邻栋遮挡、测距、多选）；真正值得从 PVLANE 合并回来的只有 **4 项**——其中 3 项是"Pv-hc 改写过但丢了语义/能力"，1 项是测试资产。其余同名模块多为重命名后的等价实现，回退合并反而倒退。
 
 ## 1. 功能点差异矩阵
 
-图例：L=缺失 W=弱化 E=等价 S=Qlayo 更强
+图例：L=缺失 W=弱化 E=等价 S=Pv-hc 更强
 
-| # | 功能点 | PVLANE 入口 / 参数 / 状态 / 路径 / 异常 | Qlayo 现状 | 差异 |
+| # | 功能点 | PVLANE 入口 / 参数 / 状态 / 路径 / 异常 | Pv-hc 现状 | 差异 |
 |---|---|---|---|---|
 | 1 | 装机量报告生成 | 报告页 → 生成前跑 `reportReadiness`；参数 `schemeReport(name,regions,total,picture,sunSettings,address)`；状态以 **layoutSignature 判定"已计算"**，0 块也可出；路径 预览 iframe → `showSaveFilePicker` 或桌面 `desktop:pdf`；异常：不支持选择位置时抛"请在 Chrome 或 Edge 中下载报告" | 报告页 → `reportReadiness` 四类拦截（无阵列/区域越界/待更新/占地冲突）+ 屋面重叠 + 阴影遮挡；`schemeReport` 内含车棚、轻质分项；路径 `downloadScheme`（File System Access）；桌面端**只有 `project:save`，无 PDF 通道** | W（零布置语义丢失）＋L（桌面 PDF） |
 | 2 | 项目文件导入校验 | `parseProject` 逐域 throw（版本/屋面/阵列/障碍/顶部/规则/颜色/底图/PDF 长度），错误文案逐条 | `parseWorkspace` 校验更广（车棚、轻质、多段线限制、120 MB、data URL 白名单），文案走 i18n，并复用 `parseProject` 兼容 v1/v2 | S |
@@ -41,7 +41,7 @@
 ### M1 报告「零布置」语义
 
 **问题证据**
-- Qlayo：`src/scheme-report.ts:18` —— `if(!r.arrays.length||…) return true;`，即"没有阵列"一律判定为待更新；`schemeReport` 在 `:32` 直接 throw。结果：一个物理上装不下组件的屋面（例如 1×1 m）永远无法进入报告。
+- Pv-hc：`src/scheme-report.ts:18` —— `if(!r.arrays.length||…) return true;`，即"没有阵列"一律判定为待更新；`schemeReport` 在 `:32` 直接 throw。结果：一个物理上装不下组件的屋面（例如 1×1 m）永远无法进入报告。
 - PVLANE：`src/layout-state.ts:2` 用 `layoutSignature` 记录"算过没有"，`src/open-source-scope.test.ts` 明确断言"确实布置为零的屋面仍可出报告，未布置不能冒充零结果"；README「报告口径」也写明"已计算但放不下组件的屋面可显示零"。
 
 **合并后预期行为**
@@ -53,7 +53,7 @@
 `src/scheme-report.ts`（readiness 判定）、`src/layout-state.ts`（是否需要新增 `layoutCalculated` 标记，或直接以签名存在性代替）、`src/main.tsx:793`（就绪条）、`src/layout-report.tsx`（pending 列表与文案）、`src/workspace-file.ts`（旧文件兼容）、`src/project-document.ts`（文档模型）
 
 **潜在冲突**
-- 与 `corresponds to` Qlayo 现有的 `layoutAreaIssues`/`detect` 拦截叠加：必须保持"0 块但轮廓合法"不触发 `layoutAreaIssues`，否则仍被拦。
+- 与 `corresponds to` Pv-hc 现有的 `layoutAreaIssues`/`detect` 拦截叠加：必须保持"0 块但轮廓合法"不触发 `layoutAreaIssues`，否则仍被拦。
 - 旧项目 JSON 无标记 → 需定义"无标记 = 未布置"，行为回落到现状，避免误放行。
 
 **风险**：低。最坏情况是误放行一个有冲突的屋面，但冲突仍由 `detect` 兜底。
@@ -69,10 +69,10 @@
 
 **问题证据**
 - PVLANE：`electron/preload.cjs:9` 暴露 `exportPdf(html,name)`；`src/scheme-report.ts:18` 在桌面环境优先走 `saveFile('report', …)`。
-- Qlayo：`electron/preload.cjs:3` 只有 `saveProject`；报告只能走浏览器 `window.print()`，离线包用户会看到系统打印对话框，边距和页眉依赖用户设置。
+- Pv-hc：`electron/preload.cjs:3` 只有 `saveProject`；报告只能走浏览器 `window.print()`，离线包用户会看到系统打印对话框，边距和页眉依赖用户设置。
 
 **合并后预期行为**
-- 桌面版报告按钮在 `window.qlayoDesktop` 存在时改为"导出 PDF"，主进程用隐藏窗口 `printToPDF` 生成 A4 横向 PDF 并落盘。
+- 桌面版报告按钮在 `window.pvHcDesktop` 存在时改为"导出 PDF"，主进程用隐藏窗口 `printToPDF` 生成 A4 横向 PDF 并落盘。
 - 取消返回 `null`（与 `project:save` 一致，`electron/main.cjs:59` 已有同样语义）；写入失败弹错误框。
 
 **影响范围**：`electron/main.cjs`（新增 `report:pdf` handler）、`electron/preload.cjs`、`src/scheme-report.ts`（`downloadScheme` 分支）、`src/layout-report.tsx`、`scripts/desktop-stage.mjs` 无需改
@@ -93,7 +93,7 @@
 
 **问题证据**
 - PVLANE：`src/flat-facade.ts`（25 行）按层数/面宽生成 `frame/glass/door` 盒子，南向面自动作为主入口；`delivery-pbr.tsx` + `delivery-materials.ts` 提供交付级混凝土/地面材质。
-- Qlayo：模块清单无 `facade`；3D 中厂房为体块 + 屋面构件，截图里缺少门窗，交付说服力弱于 PVLANE。
+- Pv-hc：模块清单无 `facade`；3D 中厂房为体块 + 屋面构件，截图里缺少门窗，交付说服力弱于 PVLANE。
 
 **合并后预期行为**
 - 3D 中每个非车棚屋面体块按 `wallHeight` 生成层数（`round(height/3.3)`）、按面宽分跨生成窗、南向生成门洞；2D 平面不受影响，截图/报告同步体现。
@@ -102,8 +102,8 @@
 **影响范围**：新增 `src/flat-facade.ts` + `src/flat-facade-mesh.tsx`；接入 `src/three.tsx`（体块生成处）与 `src/render-options.ts`（档位）；可能需要 `src/factory-spec.ts` 配合
 
 **潜在冲突**
-- 与 Qlayo 已有 `factory-material` / `realistic.tsx` 的材质体系叠加，容易出现"厂房材质 + 立面材质"两套色板。
-- 门窗是独立 mesh，N 个屋面 × 数十个盒子会显著增加 draw call；Qlayo 已有压力测试（3 轮预热），需对比帧率。
+- 与 Pv-hc 已有 `factory-material` / `realistic.tsx` 的材质体系叠加，容易出现"厂房材质 + 立面材质"两套色板。
+- 门窗是独立 mesh，N 个屋面 × 数十个盒子会显著增加 draw call；Pv-hc 已有压力测试（3 轮预热），需对比帧率。
 - 与阴影剔除：立面凸出 3–8 cm，可能改变 `roof-contact-geometry` 的接触判定或邻栋遮挡的边界。
 
 **风险**：中高。建议按"精细档默认开、标准/简单档关"的开关引入，并保留一键关闭。
@@ -118,15 +118,15 @@
 
 **问题证据**
 - PVLANE 有 45 个测试文件，其中 7 个是流程/往返/桌面语义级：`feature-sync`（保存重开保留坐标、顶部组件、完成状态、报告装机量；极夜与未确认地点不能绕过；拒绝非法附属建筑参数）、`qa-workflow`（凹多边形+多屋面+换组件后重算与保存重开）、`user-scenarios`（空项目占位、轮廓缩小不丢对象）、`project-workflow`（全输入往返、非法导入拒绝、图片矩形映射）、`desktop-save`（保存取消/失败区分）、`standard-fallback`（双坡从屋脊起排）、`open-source-scope`（许可范围与零布置报告）。
-- Qlayo 34 个测试以几何/阴影/排布算法为主，缺"保存→重开→再报告"的端到端断言。
+- Pv-hc 34 个测试以几何/阴影/排布算法为主，缺"保存→重开→再报告"的端到端断言。
 
 **合并后预期行为**：新增 6–8 个 `*.test.ts`，覆盖上述语义；不改产品代码，只固化行为。
 
 **影响范围**：仅新增测试文件；可能新增 `src/test-helpers/`（构造最小工程）
 
-**潜在冲突**：PVLANE 测试直接调用 `newRoof()`/`parseWorkspace()`/`autoLayout()` 的三参签名；Qlayo 的 `autoLayout`/`parseWorkspace` 已扩参（车棚、多屋面、neighbor sources），需要适配层。
+**潜在冲突**：PVLANE 测试直接调用 `newRoof()`/`parseWorkspace()`/`autoLayout()` 的三参签名；Pv-hc 的 `autoLayout`/`parseWorkspace` 已扩参（车棚、多屋面、neighbor sources），需要适配层。
 
-**风险**：低（不触产品路径），但**改写工作量**是主要成本，且断言可能与 Qlayo 的新语义（如 100 排上限）冲突，需要逐条判断是"应当保留"还是"应当更新"。
+**风险**：低（不触产品路径），但**改写工作量**是主要成本，且断言可能与 Pv-hc 的新语义（如 100 排上限）冲突，需要逐条判断是"应当保留"还是"应当更新"。
 
 **验证要点**：`npm test` 全绿；新增用例在故意破坏对应行为时能失败（做一次变异验证）。
 
@@ -134,9 +134,9 @@
 
 **问题证据**
 - PVLANE：`desktop:status/activate/enter` + 每次启动许可提示 + 用户名首次校验值（README「Windows 离线版」）。
-- Qlayo：`src/account.ts` 走服务端 `/api/auth/me`，`coreEdition` 下恒为 null，桌面包无任何许可/用户闸门。
+- Pv-hc：`src/account.ts` 走服务端 `/api/auth/me`，`coreEdition` 下恒为 null，桌面包无任何许可/用户闸门。
 
-**是否合并取决于发行方式**：若 Qlayo Core 仍要发 Windows 离线安装包，许可条款要求"每次启动显示使用与许可说明"，则需要合并；若只做云端/浏览器分发，则**不要**合并。
+**是否合并取决于发行方式**：若 Pv-hc 仍要发 Windows 离线安装包，许可条款要求"每次启动显示使用与许可说明"，则需要合并；若只做云端/浏览器分发，则**不要**合并。
 
 **潜在冲突**：与云端账号体系并存会产生两套身份（离线用户名 vs 服务端账号），`logout`/`goHome` 状态流转需重写。
 
@@ -146,10 +146,10 @@
 
 | 编号 | 项 | 理由 |
 |---|---|---|
-| N1 | `babylon.tsx` 双 3D 引擎 | PVLANE 同时带 three 与 Babylon（`@babylonjs/core` 依赖）。Qlayo 已收敛到 three + `@react-three/fiber`，引回等于双引擎维护、包体 +数 MB、材质/阴影两套实现。 |
-| N2 | UI 结构回退（`site-panel`/`pitch-panel`/`roof-type-selector`/`module-editor`） | Qlayo 已重构为 `new-region`/`region-form`/`region-panel`/`module-library-panel`，并加了 `top-bar` 步骤条、i18n、折叠侧栏。回退等于丢掉这些改造。 |
-| N3 | 参数上限回退（平屋面 3 排 / 双坡 6 排） | Qlayo `MAX_FLAT_TABLE_ROWS=100`，是明确的产品增强（CHANGELOG 0.1.3「平屋面最大连排数提高到 100 排」）。合并 PVLANE 的 `validLayoutOptions` 会把它卡回 3/6。 |
-| N4 | 多边形/单坡入口下放次级菜单 | Qlayo 已将多边形提到主入口（双坡/连坡支持多边形轮廓），是刻意改进；PVLANE 的"其他屋面类型"层级不适用于 Qlayo 的屋面类型集合。 |
+| N1 | `babylon.tsx` 双 3D 引擎 | PVLANE 同时带 three 与 Babylon（`@babylonjs/core` 依赖）。Pv-hc 已收敛到 three + `@react-three/fiber`，引回等于双引擎维护、包体 +数 MB、材质/阴影两套实现。 |
+| N2 | UI 结构回退（`site-panel`/`pitch-panel`/`roof-type-selector`/`module-editor`） | Pv-hc 已重构为 `new-region`/`region-form`/`region-panel`/`module-library-panel`，并加了 `top-bar` 步骤条、i18n、折叠侧栏。回退等于丢掉这些改造。 |
+| N3 | 参数上限回退（平屋面 3 排 / 双坡 6 排） | Pv-hc `MAX_FLAT_TABLE_ROWS=100`，是明确的产品增强（CHANGELOG 0.1.3「平屋面最大连排数提高到 100 排」）。合并 PVLANE 的 `validLayoutOptions` 会把它卡回 3/6。 |
+| N4 | 多边形/单坡入口下放次级菜单 | Pv-hc 已将多边形提到主入口（双坡/连坡支持多边形轮廓），是刻意改进；PVLANE 的"其他屋面类型"层级不适用于 Pv-hc 的屋面类型集合。 |
 
 ## 4. 已具备、无需重复投入（对照清单）
 
@@ -163,7 +163,7 @@
 - 撤销/重做：`src/undo-history.ts`、`src/use-project-history.ts`
 - 手动排间净距：`src/auto-panel.tsx:100-104`、`src/element-list.tsx:138`
 - 报告前置校验：`src/scheme-report.ts:14-32`
-- 最近项目：`src/recent-projects.ts`（PVLANE 无，此为 Qlayo 独有）
+- 最近项目：`src/recent-projects.ts`（PVLANE 无，此为 Pv-hc 独有）
 
 ## 5. 可执行合并清单
 
@@ -171,9 +171,9 @@
 
 ### 批次 1：M4 测试防线（不改产品行为）
 
-1. 建 `src/test-helpers/project.ts`：封装最小工程构造（`newRoof` + `parseWorkspace` + `autoLayout` 的 Qlayo 签名）。
+1. 建 `src/test-helpers/project.ts`：封装最小工程构造（`newRoof` + `parseWorkspace` + `autoLayout` 的 Pv-hc 签名）。
 2. 逐条移植并改写：`feature-sync`、`project-workflow`、`workspace-save`、`user-scenarios`、`qa-workflow`、`desktop-save`、`standard-fallback`。
-3. 每条用例标注"保留 / 更新"：Qlayo 语义已变化的（连排上限、车棚、轻质）标 `update` 并写清新断言。
+3. 每条用例标注"保留 / 更新"：Pv-hc 语义已变化的（连排上限、车棚、轻质）标 `update` 并写清新断言。
 4. 验收：`npx vitest run` 全绿，新增文件数 ≥ 6。
 
 回滚点：仅新增文件，直接删除即可。
@@ -192,7 +192,7 @@
 
 1. `electron/main.cjs` 增 `ipcMain.handle('report:pdf', …)`：`BrowserWindow({show:false})` 载入 HTML → `webContents.printToPDF({landscape:true,printBackground:true,pageSize:'A4'})` → 保存对话框 → 写盘。
 2. `electron/preload.cjs` 增 `exportPdf`。
-3. `src/scheme-report.ts` 的 `downloadScheme` 增加桌面分支（优先 `qlayoDesktop.exportPdf`）。
+3. `src/scheme-report.ts` 的 `downloadScheme` 增加桌面分支（优先 `pvHcDesktop.exportPdf`）。
 4. 验收：第 2 节 M2 的 4 条验证要点；桌面 `npm run desktop:pack` 后手工验一遍。
 
 回滚点：新增 IPC 独立，删除 handler 与 branch 即恢复。
@@ -233,11 +233,11 @@
 
 ```sh
 # 参考仓库（已在本地）
-ls E:/_qlayo_ref/pvlane-os/src
+ls E:/_pv-hc_ref/pvlane-os/src
 
 # 模块差异（去掉测试文件后）
-ls E:/_qlayo_ref/pvlane-os/src | grep -v '\.test\.' | sed 's/\.[a-z]*$//' | sort -u > /tmp/pv.txt
-ls E:/Qlayo-core/src | grep -v '\.test\.' | sed 's/\.[a-z]*$//' | sort -u > /tmp/qc.txt
+ls E:/_pv-hc_ref/pvlane-os/src | grep -v '\.test\.' | sed 's/\.[a-z]*$//' | sort -u > /tmp/pv.txt
+ls E:/Pv-hc/src | grep -v '\.test\.' | sed 's/\.[a-z]*$//' | sort -u > /tmp/qc.txt
 comm -23 /tmp/pv.txt /tmp/qc.txt   # 参考独有
 comm -13 /tmp/pv.txt /tmp/qc.txt   # 当前独有
 ```

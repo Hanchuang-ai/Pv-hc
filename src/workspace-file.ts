@@ -75,7 +75,7 @@ type DesktopProjectFiles={
  getProjectPath?:(file:File)=>string;
  copyProjectPath?:(path:string)=>Promise<void>;
 };
-export const desktopProjectFiles=()=>(window as Window&{qlayoDesktop?:DesktopProjectFiles}).qlayoDesktop;
+export const desktopProjectFiles=()=>(window as Window&{pvHcDesktop?:DesktopProjectFiles}).pvHcDesktop;
 type DesktopImageFiles={saveImage?:(dataUrl:string,suggestedName:string)=>Promise<{name:string;path?:string}|null>};
 /** Save an exported PNG as the user chooses (desktop save dialog, browser file picker, or download fallback). */
 export async function saveImageFile(dataUrl:string,suggestedName:string):Promise<boolean>{

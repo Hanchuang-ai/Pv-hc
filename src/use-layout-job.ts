@@ -4,7 +4,7 @@ import type {LayoutJob,LayoutReply,LayoutResult} from './layout-job';
 
 function createWorker(){
  try{
-  return new Worker(new URL('./layout.worker.ts',import.meta.url),{type:'module',name:'qlayo-layout-'+language});
+  return new Worker(new URL('./layout.worker.ts',import.meta.url),{type:'module',name:'pv-hc-layout-'+language});
  }catch{return undefined;}
 }
 

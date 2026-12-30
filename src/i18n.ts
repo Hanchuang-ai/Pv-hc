@@ -10,7 +10,7 @@ const storageKey='pvlane.language';
 function read():Language{try{return localStorage.getItem(storageKey)==='en'?'en':'zh';}catch{return 'zh';}}
 export const coreEdition=typeof document!=='undefined'&&document.documentElement.dataset.edition==='core';
 export const language:Language=typeof document==='undefined'
- ?(typeof self!=='undefined'&&self.name==='qlayo-layout-en'?'en':'zh')
+ ?(typeof self!=='undefined'&&self.name==='pv-hc-layout-en'?'en':'zh')
  :coreEdition||typeof localStorage==='undefined'?'zh':read();
 if(typeof document!=='undefined')document.documentElement.lang=language==='en'?'en':'zh-CN';
 /** Translate one piece of UI text. `{0}`, `{1}`… in the text are filled with `args` in both languages. */

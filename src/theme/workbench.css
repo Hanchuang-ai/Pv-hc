@@ -6,7 +6,7 @@ body{font-size:14px;line-height:1.5;font-family:var(--pv-font-sans);font-variant
 button,input,select,textarea,summary{font-family:var(--pv-font-sans);transition:background-color var(--pv-duration-fast),border-color var(--pv-duration-fast),box-shadow var(--pv-duration-fast)}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--pv-accent);outline-offset:2px;box-shadow:var(--pv-ring)}
 button:disabled{cursor:default;opacity:.42}button:not(:disabled):hover{background-color:var(--pv-surface-hover)}
-.qlayo-logo{display:block;object-fit:contain;width:170px;height:34px;flex-shrink:0}.start-brand .qlayo-logo{width:280px;height:56px}
+.pv-hc-logo{display:block;object-fit:contain;width:170px;height:34px;flex-shrink:0}.start-brand .pv-hc-logo{width:280px;height:56px}
 .topbar{height:60px;background:var(--pv-surface);border-color:var(--pv-border);gap:20px}.topbar .project-title{font-size:14px;font-weight:500}.top-actions .icon-button{width:36px;height:36px;color:var(--pv-text-secondary);border-radius:var(--pv-radius-xs)}
 .ui-icon,.top-actions .ui-icon,.design-tabs .ui-icon,.region-menu .ui-icon,.region-more .ui-icon{width:20px;height:20px;stroke-width:1.75}
 .editor-float[data-page]{--page-bg:var(--pv-surface);--page-tone:var(--pv-accent);--page-line:var(--pv-border);width:360px;background:var(--pv-surface);border-color:var(--pv-border-strong);backdrop-filter:none;box-shadow:var(--pv-shadow-float);border-radius:var(--pv-radius-md)}
@@ -38,7 +38,7 @@ button:disabled{cursor:default;opacity:.42}button:not(:disabled):hover{backgroun
 .project-start{background:var(--pv-bg)}.project-start::before,.project-start::after{display:none}.start-card{background:transparent;border:0;box-shadow:none;border-radius:0;width:min(100%,540px);padding:32px}.start-card h1{color:var(--pv-text);font-size:24px;letter-spacing:0;font-weight:600}.start-eyebrow,.start-options small{color:var(--pv-text-secondary)}.start-options{display:flex;flex-direction:column;gap:0;border-block:1px solid var(--pv-border)}.start-options>:is(button,a){display:grid;grid-template-columns:28px 1fr;gap:2px 14px;align-items:center;min-height:82px;padding:16px 8px;background:transparent;border:0;border-bottom:1px solid var(--pv-border);box-shadow:none;border-radius:0}.start-options>:is(button,a):last-child{border-bottom:0}.start-options>:is(button,a) .start-option-icon{grid-row:1/3;padding:0;margin:0;background:transparent}.start-options>:is(button,a) small{grid-column:2}.start-options>:is(button,a):hover{background:var(--pv-surface-subtle);box-shadow:none}.start-option-icon,.start-option-icon.open{background:var(--pv-surface-subtle);color:var(--pv-accent);border-radius:var(--pv-radius-sm)}.start-options strong{color:var(--pv-text);font-size:16px}.start-form-actions button{color:var(--pv-text-secondary)}
 
 .sheet-dialog :is(button,select){font-size:13px}.sheet-controls select{border-color:var(--pv-border-strong)}.sheet-recommend{background:var(--pv-accent-soft);border-color:var(--pv-accent-border);color:var(--pv-accent)}.sheet-heading,.sheet-controls,.sheet-preview-footer{border-color:var(--pv-border)}.sheet-preview-area{background:var(--pv-surface-subtle)}
-@media(max-width:700px){:root{--size-body:16px;--size-label:14px;--size-caption:13px}.topbar{height:auto;min-height:60px;flex-wrap:wrap;gap:6px 12px;padding:6px 12px}.topbar .qlayo-logo{width:130px;height:30px}.topbar .top-actions{gap:2px}.top-actions .icon-button{width:36px;height:44px}.editor-float[data-page]{max-width:calc(100vw - 20px)}.editor-float .design-tabs button[data-tone]{height:44px}.editor-float .inspector-content :is(input:not([type=checkbox]):not([type=range]),select),.editor-float .layout-rules :is(input:not([type=checkbox]),select){height:44px!important;font-size:16px}.editor-float .region-context .icon-button{height:44px;width:36px}.editor-float .run-actions button,.project-dialog button{min-height:44px}.project-dialog :is(input:not([type=checkbox]):not([type=range]),select){min-height:44px;font-size:16px}.project-dialog label,.editor-float .inspector-content label{font-size:14px}.start-card h1{font-size:20px}.start-brand .qlayo-logo{width:230px;height:46px}}
+@media(max-width:700px){:root{--size-body:16px;--size-label:14px;--size-caption:13px}.topbar{height:auto;min-height:60px;flex-wrap:wrap;gap:6px 12px;padding:6px 12px}.topbar .pv-hc-logo{width:130px;height:30px}.topbar .top-actions{gap:2px}.top-actions .icon-button{width:36px;height:44px}.editor-float[data-page]{max-width:calc(100vw - 20px)}.editor-float .design-tabs button[data-tone]{height:44px}.editor-float .inspector-content :is(input:not([type=checkbox]):not([type=range]),select),.editor-float .layout-rules :is(input:not([type=checkbox]),select){height:44px!important;font-size:16px}.editor-float .region-context .icon-button{height:44px;width:36px}.editor-float .run-actions button,.project-dialog button{min-height:44px}.project-dialog :is(input:not([type=checkbox]):not([type=range]),select){min-height:44px;font-size:16px}.project-dialog label,.editor-float .inspector-content label{font-size:14px}.start-card h1{font-size:20px}.start-brand .pv-hc-logo{width:230px;height:46px}}
 .new-region .region-types,.editor-float .region-types{gap:2px;padding:3px;background:var(--pv-surface-subtle);border:0;border-radius:var(--pv-radius-xs)}.new-region .region-types button,.editor-float .region-types button{flex-direction:row;gap:6px;height:34px;font-size:13px;border:1px solid transparent;border-radius:4px;color:var(--pv-text-secondary);background:transparent}.new-region .region-types .ui-icon,.editor-float .region-types .ui-icon{width:20px;height:20px;stroke-width:1.75}
 .new-region .region-types button[aria-pressed=true],.editor-float .region-types button[aria-pressed=true]{color:var(--pv-text);border-color:var(--pv-border);background:var(--pv-surface)}
 .editor-float .layout-rules .choice-segment{height:36px;min-height:36px;background:var(--pv-surface-subtle);border-color:var(--pv-border-strong)}.editor-float .layout-rules .choice-segment button{height:30px;line-height:30px;font-size:13px}.editor-float .layout-rules .choice-segment button[aria-pressed=true]{color:var(--pv-accent);background:var(--pv-surface);box-shadow:0 1px 3px #191c2610}
@@ -69,11 +69,11 @@ button:disabled{cursor:default;opacity:.42}button:not(:disabled):hover{backgroun
 .display-popover :is(input,select,label,button){font-family:var(--pv-font-sans)}
 @media(max-width:700px){.editor-float .region-types button{height:40px}.editor-float .inspector-content{padding:12px 16px}.editor-float .report-includes,.editor-float .module-picker small,.editor-float .layout-rules small,.editor-float .result-detail summary{font-size:13px}.project-dialog.settings-dialog :is(input,select){font-size:16px}.start-card{padding:24px 8px}.start-options>:is(button,a){min-height:82px}.start-options small{font-size:13px}.statistics-panel :is(td,th){font-size:13px}}
 
-/* Geometric Qlayo wordmark. */
-.qlayo-logo{display:inline-flex;align-items:center;white-space:nowrap}
-.qlayo-wordmark{display:block;width:100%;height:100%;object-fit:contain}
-.start-brand .qlayo-logo{width:180px;height:32px}
-@media(max-width:700px){.topbar .qlayo-logo{width:116px;height:20px}.start-brand .qlayo-logo{width:170px;height:30px}}
+/* Geometric Pv-hc wordmark. */
+.pv-hc-logo{display:inline-flex;align-items:center;white-space:nowrap}
+.pv-hc-wordmark{display:block;width:100%;height:100%;object-fit:contain}
+.start-brand .pv-hc-logo{width:180px;height:32px}
+@media(max-width:700px){.topbar .pv-hc-logo{width:116px;height:20px}.start-brand .pv-hc-logo{width:170px;height:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* UI icon contract: hit targets are independent from the visible glyph.
@@ -109,8 +109,8 @@ button:disabled{cursor:default;opacity:.42}button:not(:disabled):hover{backgroun
 }
 
 /* 0918 user QA: compact identity, predictable actions, editable calibration. */
-.topbar .qlayo-logo{width:132px;height:22px}
-.start-brand .qlayo-logo{width:180px;height:32px}
+.topbar .pv-hc-logo{width:132px;height:22px}
+.start-brand .pv-hc-logo{width:180px;height:32px}
 .topbar{position:relative;z-index:30;overflow:visible}.top-actions,.project-menu{overflow:visible}
 .top-actions [data-tooltip]{position:relative}
 .top-actions [data-tooltip]:is(:hover,:focus-visible)::after{content:attr(data-tooltip);position:absolute;right:0;top:calc(100% + 8px);z-index:80;white-space:nowrap;pointer-events:none;background:var(--pv-text);color:white;padding:5px 8px;border-radius:4px;font:400 12px/18px var(--pv-font-sans)}
@@ -137,7 +137,7 @@ button,summary,.viewport-tools,.region-menu-items{user-select:none}
 .editor-float[data-page=layout] :is(.module-picker,.layout-section){padding-bottom:12px;margin-bottom:12px}
 .editor-float .run-actions{display:flex;gap:8px}.editor-float .run-actions button{flex:1;min-width:0;margin:0;height:36px;padding:0 12px}
 .start-project-fields{display:grid;gap:12px;margin-bottom:20px}.start-project-fields label{margin:0;font-size:13px}.start-project-fields input{height:36px;background:var(--pv-surface)}
-@media(max-width:700px){.image-editor .image-tools :is(input:not([type=checkbox]),select,button){height:28px!important;min-height:28px}.topbar .qlayo-logo{width:116px;height:20px}.editor-float .run-actions button{height:44px}}
+@media(max-width:700px){.image-editor .image-tools :is(input:not([type=checkbox]),select,button){height:28px!important;min-height:28px}.topbar .pv-hc-logo{width:116px;height:20px}.editor-float .run-actions button{height:44px}}
 
 .image-editor .image-tools .selected{background:var(--pv-accent-soft);border-color:var(--pv-accent-border);color:var(--pv-accent)}
 @media(min-width:701px){.viewport :is(.display-popover,.image-overlay-panel){left:calc(var(--pv-workspace-inset) + var(--pv-panel-width) + var(--pv-float-gap));right:auto;top:58px;max-height:calc(100% - 74px);overflow-y:auto}}
@@ -296,10 +296,10 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--pv-a
 .settings-dialog .module-library-nav li>button[aria-current]{border-color:transparent}
 .reminder-dialog{max-width:420px}.reminder-dialog p{font-size:14px;line-height:1.6;color:var(--pv-text-secondary)}.reminder-dialog>div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 /* Slimmer top bar (2026-11-01): smaller logo, less height. The pro app adds a PRO tag after the logo. */
-.topbar{height:48px;min-height:48px}.topbar .qlayo-logo{width:108px;height:18px}
-@media(max-width:700px){.topbar{height:auto;min-height:48px}.topbar .qlayo-logo{width:100px;height:17px}}
-.qlayo-brand{display:inline-flex;align-items:center;gap:6px}
-.qlayo-pro{font:600 10px/1 var(--pv-font-sans);letter-spacing:.6px;color:var(--pv-accent);border:1px solid var(--pv-accent-border);border-radius:4px;padding:2px 4px}
+.topbar{height:48px;min-height:48px}.topbar .pv-hc-logo{width:108px;height:18px}
+@media(max-width:700px){.topbar{height:auto;min-height:48px}.topbar .pv-hc-logo{width:100px;height:17px}}
+.pv-hc-brand{display:inline-flex;align-items:center;gap:6px}
+.pv-hc-pro{font:600 10px/1 var(--pv-font-sans);letter-spacing:.6px;color:var(--pv-accent);border:1px solid var(--pv-accent-border);border-radius:4px;padding:2px 4px}
 
 
 /* ==========================================================================

@@ -3,8 +3,8 @@ const { randomUUID } = require('node:crypto');
 const { readFile, rename, unlink, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 
-const scheme = 'qlayo';
-const home = 'qlayo://core/index.html';
+const scheme = 'pv-hc';
+const home = 'pv-hc://core/index.html';
 const dist = path.join(__dirname, '..', 'dist');
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -15,8 +15,8 @@ const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src
 protocol.registerSchemesAsPrivileged([{ scheme, privileges: {
   standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, codeCache: true,
 } }]);
-app.setName('Qlayo Core');
-app.setAppUserModelId('com.qinzeiwang.qlayocore');
+app.setName('Pv-hc');
+app.setAppUserModelId('com.qinzeiwang.pvhc');
 
 let window;
 let saveDestination;
@@ -102,8 +102,8 @@ async function start() {
   });
   Menu.setApplicationMenu(null);
   window = new BrowserWindow({
-    title: 'Qlayo Core', width: 1440, height: 900, minWidth: 760, minHeight: 600, show: false,
-    icon: path.join(__dirname, 'qlayo.ico'),
+    title: 'Pv-hc', width: 1440, height: 900, minWidth: 760, minHeight: 600, show: false,
+    icon: path.join(__dirname, 'pv-hc.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false,
       devTools: !app.isPackaged, spellcheck: false,
@@ -125,7 +125,7 @@ else {
   });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(start).catch(error => {
-    dialog.showErrorBox('Qlayo Core 无法启动', error.message);
+    dialog.showErrorBox('Pv-hc 无法启动', error.message);
     app.quit();
   });
 }

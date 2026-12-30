@@ -1,5 +1,5 @@
 {
-  "name": "qlayo-core",
+  "name": "pv-hc",
   "version": "0.1.3",
   "private": true,
   "type": "module",
@@ -41,7 +41,7 @@
   "description": "屋面和车棚光伏布置与实景预览工作台",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Hanchuang-ai/Qlayo-hc.git"
+    "url": "git+https://github.com/Hanchuang-ai/Pv-hc.git"
   },
   "license": "SEE LICENSE IN LICENSE.md"
 }

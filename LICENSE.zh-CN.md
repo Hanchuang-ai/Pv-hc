@@ -1,4 +1,4 @@
-# Qlayo Core 许可说明（非正式中文参考）
+# Pv-hc 许可说明（非正式中文参考）
 
 版权所有 © 2026 qinzeiwang
 

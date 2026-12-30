@@ -53,7 +53,7 @@ export function TopBar(p:Props){
  const saveTooltip=saving?tx('保存中…'):`${tx('保存项目')} · ${isMac?'⌘S':'Ctrl+S'}${p.fileName?` · ${p.fileName}`:''}`;
  const steps:[string,string,string][]=[['roof',tx('区域'),'region-draw'],['layout',tx('布置'),'module'],['report',tx('报告'),'file']];
  return <nav inert={p.imageOpen} className="icon-rail topbar" aria-label={tx('工作阶段')}>
-  <div className="rail-brand qlayo-rail-brand">
+  <div className="rail-brand pv-hc-rail-brand">
    <BrandMark/>
   </div>
   {!p.viewOnly&&<div className="rail-group design-tabs" role="navigation" aria-label={tx('设计步骤')}>

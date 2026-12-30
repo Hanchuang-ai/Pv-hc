@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {coreEdition} from './i18n';
-// The logged-in user from the Qlayo server. Static core builds and the Vite dev server have no login, so this stays null there.
+// The logged-in user from the Pv-hc server. Static core builds and the Vite dev server have no login, so this stays null there.
 export type Account={name:string;admin:boolean};
 let pending:Promise<Account|null>|undefined;
 export const loadAccount=()=>coreEdition?Promise.resolve(null):(pending??=fetch('/api/auth/me').then(r=>r.ok&&r.headers.get('content-type')?.includes('json')?r.json():null).catch(()=>null));

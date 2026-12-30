@@ -5,7 +5,7 @@ import {drawLayoutRaster} from './layout-raster';
 import type {WorkspaceFile} from './workspace-file';
 import {tx} from './i18n';
 
-/** Auto-saved projects. Logged in to the Qlayo server: saved on the server (server/projects.mjs), all of the user's projects.
+/** Auto-saved projects. Logged in to the Pv-hc server: saved on the server (server/projects.mjs), all of the user's projects.
  * Without login (Vite dev): this browser's IndexedDB, small summaries for the home page list and full project text in a second store, newest 8 shown initially. */
 export type RecentProject={id:string;name:string;address:string;capacity:number;regions:number;updatedAt:number;fileName?:string;filePath?:string;planThumbnail?:string};
 export const recentLimit=8;

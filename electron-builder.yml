@@ -1,5 +1,5 @@
-appId: com.qinzeiwang.qlayocore
-productName: Qlayo Core
+appId: com.qinzeiwang.pvhc
+productName: Pv-hc
 directories:
   app: .desktop-stage
   output: release
@@ -10,9 +10,9 @@ files:
   - '!node_modules/**/*'
 asar: true
 npmRebuild: false
-artifactName: Qlayo-Core-${version}-Windows-x64.${ext}
+artifactName: Pv-hc-${version}-Windows-x64.${ext}
 win:
-  icon: electron/qlayo.ico
+  icon: electron/pv-hc.ico
   target:
     - target: nsis
       arch: [x64]
@@ -23,4 +23,4 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
-  artifactName: Qlayo-Core-${version}-Windows-x64-Setup.${ext}
+  artifactName: Pv-hc-${version}-Windows-x64-Setup.${ext}
