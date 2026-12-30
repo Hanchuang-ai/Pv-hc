@@ -12,12 +12,14 @@ function CapacityReport({project:p,capture3D,show3D,close}:AddonContext){
  useEffect(()=>{if(!capture3D)show3D();},[capture3D,show3D]);
  useEffect(()=>{
   if(!capture3D||html||error)return;
-  // The 3D view may still be loading: try for a few seconds.
+  // The 3D view may still be loading (scene, materials or base drawing): retry until it can be captured.
   let tries=0;const timer=setInterval(()=>{
-   const picture=capture3D();tries++;
-   if(!picture&&tries<30)return;
+   tries++;
+   let picture:string|undefined,lastError='';
+   try{picture=capture3D();}catch(e){lastError=(e as Error).message;}
+   if((!picture||lastError)&&tries<50)return;
    clearInterval(timer);
-   try{if(!picture)throw new Error(tx('三维图像尚未准备好'));setHtml(schemeReport(p.name,p.hasRegions?p.roofs:[],projectEdges(p),picture,p.address));}catch(e){setError((e as Error).message);}
+   try{if(!picture)throw new Error(lastError||tx('三维图像尚未准备好'));setHtml(schemeReport(p.name,p.hasRegions?p.roofs:[],projectEdges(p),picture,p.address));}catch(e){setError((e as Error).message);}
   },200);
   return ()=>clearInterval(timer);
  },[capture3D,html,error,p]);

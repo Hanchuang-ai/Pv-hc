@@ -220,6 +220,8 @@ export const en:Record<string,string>={
  '一般不用填：程序会从照片信息或画的线自动算出。只有确切知道 35 mm 等效焦距时才填写。':'Usually leave this empty: the lens is read from the photo file or worked out from the lines. Only type it if you know the exact 35 mm-equivalent value.',
  '三维图像尚未准备好':'The 3D picture is not ready yet',
  '三维材质正在加载，请稍后再导出':'3D materials are loading; export again shortly',
+ '三维场景正在加载，请稍后再试':'The 3D scene is loading. Try again shortly.',
+ '三维效果图生成失败，请稍后重试':'Could not generate the 3D effect image. Try again shortly.',
  '三维查看':'3D view',
  '三角形':'triangles',
  '上一步':'Back',

@@ -437,6 +437,8 @@ function Scene(input: ViewProps) {
   const { gl, size, set, scene, invalidate, get } = useThree();
   const base=props.baseImage;
   const hasRaster=!!(base?.frame&&base.metersPerPixel&&!base.blank);
+  const baseRasterExpected=(item=latest.current.baseImage)=>!!(item?.url&&item.metersPerPixel&&!item.blank);
+  const groundBaseReady=()=>!baseRasterExpected()||!!scene.getObjectByName('ground-base-raster')?.visible;
   const showRaster=hasRaster&&(clean?clean.includeBase:base?.visible!==false&&base?.opacity!==0);
   const showPlanBase=clean?(showRaster||clean.includeBase&&!!props.imageOverlays?.some(item=>item.visible&&item.opacity>0)):!!base&&!base.blank;
   const opaquePlan=props.visual?.planFill==='opaque';
@@ -445,30 +447,31 @@ function Scene(input: ViewProps) {
       if(!options){
         // 报告三维效果图：按报告图框比例 1.95:1 重新取景渲染，场景完整入镜并铺满图框。
         const live=get().camera;
-        if(latest.current.mode==='3d'&&live instanceof THREE.PerspectiveCamera){
-          try{
-            const aspect=1.95;
-            const fitted={...(latest.current.visual?.stress?stressView.current:orbitView.current)};
-            fitOrbitView(fitted,aspect,live.fov,sites,obstacles,props.arrays);
-            const camera=live.clone(),position=orbitPosition(fitted);
-            camera.aspect=aspect;camera.far=Math.max(camera.far,fitted.distance*3);
-            camera.position.set(position.x,position.y,position.z);
-            camera.lookAt(fitted.x,fitted.target,fitted.z);
-            camera.updateProjectionMatrix();camera.updateMatrixWorld();
-            const {x:cssWidth,y:cssHeight}=gl.getSize(new THREE.Vector2());
-            const pixelRatio=gl.getPixelRatio();
-            const maxDim=Math.min(3840,...gl.getContext().getParameter(gl.getContext().MAX_VIEWPORT_DIMS));
-            const outW=Math.max(960,Math.min(2000,maxDim));
-            const outH=Math.round(outW/aspect);
-            gl.setDrawingBufferSize(outW,outH,1);
-            let image='';
-            try{gl.render(scene,camera);image=gl.domElement.toDataURL('image/png');}
-            finally{gl.setDrawingBufferSize(cssWidth,cssHeight,pixelRatio);gl.shadowMap.needsUpdate=true;invalidate();}
-            return image;
-          }catch(error){console.error('[三维效果图] 自适应取景失败',error);}
-        }
-        // 其余情况尽力而为抓取当前画面，避免材质/底图未就绪时卡在"生成中"。
-        gl.render(scene,get().camera);
+        if(latest.current.mode!=='3d'||!(live instanceof THREE.PerspectiveCamera))throw new Error(tx('三维场景正在加载，请稍后再试'));
+        if(!sceneReady(scene))throw new Error(tx('三维材质正在加载，请稍后再导出'));
+        if(!groundBaseReady())throw new Error(tx('底图正在加载，请稍后再试'));
+        try{
+          const aspect=1.95;
+          const fitted={...(latest.current.visual?.stress?stressView.current:orbitView.current)};
+          fitOrbitView(fitted,aspect,live.fov,sites,obstacles,props.arrays);
+          const camera=live.clone(),position=orbitPosition(fitted);
+          camera.aspect=aspect;camera.far=Math.max(camera.far,fitted.distance*3);
+          camera.position.set(position.x,position.y,position.z);
+          camera.lookAt(fitted.x,fitted.target,fitted.z);
+          camera.updateProjectionMatrix();camera.updateMatrixWorld();
+          const {x:cssWidth,y:cssHeight}=gl.getSize(new THREE.Vector2());
+          const pixelRatio=gl.getPixelRatio();
+          const maxDim=Math.min(3840,...gl.getContext().getParameter(gl.getContext().MAX_VIEWPORT_DIMS));
+          const outW=Math.max(960,Math.min(2000,maxDim));
+          const outH=Math.round(outW/aspect);
+          gl.setDrawingBufferSize(outW,outH,1);
+          let image='';
+          try{gl.render(scene,camera);image=gl.domElement.toDataURL('image/png');}
+          finally{gl.setDrawingBufferSize(cssWidth,cssHeight,pixelRatio);gl.shadowMap.needsUpdate=true;invalidate();}
+          return image;
+        }catch(error){console.error('[三维效果图] 自适应取景失败',error);}
+        // 材质与底图已就绪，取景失败时才回退到当前相机抓取。
+        gl.render(scene,live);
         return gl.domElement.toDataURL('image/png');
       }
       if(latest.current.mode==='3d'&&!sceneReady(scene))throw new Error(tx('三维材质正在加载，请稍后再导出'));
@@ -519,6 +522,9 @@ function Scene(input: ViewProps) {
         flushSync(()=>setClean({...options,planView:exportPlanView,exportRotation}));
         const base=latest.current.baseImage;
         if(latest.current.mode==='top'&&options.includeBase&&base?.frame&&base.metersPerPixel&&!base.blank&&!scene.getObjectByName('plan-base-raster')?.visible){
+          throw new Error(tx('底图正在加载，请稍后再试'));
+        }
+        if(latest.current.mode==='3d'&&!groundBaseReady()){
           throw new Error(tx('底图正在加载，请稍后再试'));
         }
         gl.shadowMap.needsUpdate=true;
@@ -650,6 +656,8 @@ function Scene(input: ViewProps) {
     const aspect=Math.max(1,width)/Math.max(1,height);
     orbitView.current={...viewStart(aspect),...fittedPlanView(props.focus,roof,aspect),
       distance:Math.max(roof.width,roof.depth)*1.7,pitch:.7,yaw:.48};
+    // 首次进入 3D 时按全部屋面、障碍物、阵列（含高度）取景，保证高楼与各屋面编号完整入镜。
+    fitOrbitView(orbitView.current,aspect,cameras.perspective.fov,sites,obstacles,props.arrays);
     if(props.eyeLevel)eyeLevel(orbitView.current,true);
     orbitInitialized.current=true;
     fit();

@@ -33,9 +33,9 @@ function Section({num,title}:{num:string;title:string}){
  return <div className="report-section-head"><span className="report-section-num">{num}</span><h2>{title}</h2></div>;
 }
 
-export function LayoutReport({name,roofs,onClose,voltageLevel='low',address='',effectImage,reportFormat}:{
+export function LayoutReport({name,roofs,onClose,voltageLevel='low',address='',effectImage,effectError,reportFormat}:{
  name:string;roofs:RoofDesign[];onClose:()=>void;
- voltageLevel?:VoltageLevel;address?:string;effectImage?:string;reportFormat?:LayoutReportFormat;
+ voltageLevel?:VoltageLevel;address?:string;effectImage?:string;effectError?:string;reportFormat?:LayoutReportFormat;
 }){
  useDialog('.layout-report-dialog',true,onClose);
  // Print/“另存为 PDF” uses document.title as the default file name.
@@ -115,7 +115,7 @@ export function LayoutReport({name,roofs,onClose,voltageLevel='low',address='',e
 
     <section className="report-section report-section-cover report-effect-break">
      <Section num="一" title={tx('三维布置效果')}/>
-     <div className="layout-report-effect">{effectImage?<img src={effectImage} alt={tx('三维布置效果')}/>:<span className="layout-report-effect-empty">{tx('三维效果图生成中…')}</span>}</div>
+     <div className="layout-report-effect">{effectImage?<img src={effectImage} alt={tx('三维布置效果')}/>:<span className="layout-report-effect-empty" role={effectError?'alert':undefined}>{effectError||tx('三维效果图生成中…')}</span>}</div>
     </section>
 
     <section className="report-section">

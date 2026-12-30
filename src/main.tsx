@@ -181,6 +181,7 @@ function App() {
   useDialog('[aria-labelledby="new-project-title"]',newProjectOpen,()=>{if(!saving)setNewProjectOpen(false);});
   const captureScene=useRef<((options?:LayoutImageOptions)=>string)|null>(null);
   const setSceneCapture=useCallback((capture:typeof captureScene.current)=>{captureScene.current=capture;},[]);
+  const reportCapture=useRef(0);
   const [captureError,setCaptureError]=useState('');
   useEffect(()=>{
     if(!captureError)return;
@@ -217,6 +218,7 @@ function App() {
   const [panel, setPanel] = useState('roof');
   const [layoutReportOpen,setLayoutReportOpen]=useState(false);
   const [reportImage,setReportImage]=useState<string>();
+  const [reportImageError,setReportImageError]=useState('');
   const [entry,setEntry]=useState<'welcome'|'new'|'workspace'>('welcome');
   const metersPerPixel=useRef(0),northStore=useMemo(createNorthStore,[]);
   // 2D measuring: on screen only, never saved. A new or opened project clears it.
@@ -256,14 +258,18 @@ function App() {
   const [fitSignal,setFitSignal]=useState(0);
   /** Open the report and capture the current 3D view as its effect image. */
   const openLayoutReport=useCallback(()=>{
-   setLayoutReportOpen(true);setOverlayOpen(false);setSunOpen(false);
+   const token=++reportCapture.current;
+   setLayoutReportOpen(true);setReportImage(undefined);setReportImageError('');setOverlayOpen(false);setSunOpen(false);
    if(mode!=='3d')setMode('3d');
-   let attempts=0;
+   const deadline=performance.now()+10000;let lastError='';
    const tryCapture=()=>{
-    try{const img=captureScene.current?.();if(img){setReportImage(img);return;}}catch(error){console.error('[三维效果图] 捕获失败',error);}
-    if(attempts++<25)requestAnimationFrame(()=>requestAnimationFrame(tryCapture));
+    if(token!==reportCapture.current)return;
+    try{const img=captureScene.current?.();if(img){setReportImage(img);setReportImageError('');return;}}
+    catch(error){lastError=error instanceof Error?error.message:'';if(!lastError)console.error('[三维效果图] 捕获失败',error);}
+    if(performance.now()>=deadline){setReportImageError(lastError||tx('三维效果图生成失败，请稍后重试'));return;}
+    requestAnimationFrame(tryCapture);
    };
-   requestAnimationFrame(()=>requestAnimationFrame(tryCapture));
+   requestAnimationFrame(tryCapture);
   },[mode]);
   const [stressCount,setStressCount]=useState<3000|5000|10000>(3000);
   const [quality, setQuality] = useState<import('./render-options').RenderQuality>(coreEdition?'fine':'standard'),
@@ -1168,7 +1174,7 @@ function App() {
         onConfirm={()=>{setManualConfirm(undefined);manualConfirm.run();}}/>}
     {calibrationView}
     <main inert={!!calibration}>
-      {layoutReportOpen&&<LayoutReport name={projectName} roofs={hasSelection?roofs:[]} voltageLevel={extras.voltageLevel??'low'} address={projectAddress} effectImage={reportImage} onClose={()=>setLayoutReportOpen(false)}/>}
+      {layoutReportOpen&&<LayoutReport name={projectName} roofs={hasSelection?roofs:[]} voltageLevel={extras.voltageLevel??'low'} address={projectAddress} effectImage={reportImage} effectError={reportImageError} onClose={()=>{reportCapture.current++;setLayoutReportOpen(false);setReportImage(undefined);setReportImageError('');}}/>}
       {openAddon?.early&&openAddon.panel?.(addonContext)}
 
       {settingsTab&&(()=>{const legacy=legacyGlobalSwitches(roofs);return <GlobalSettingsDialog initialTab={settingsTab} moduleItems={moduleCatalog} usedModuleIds={new Set(roofs.map(r=>r.moduleId).filter((id):id is string=>!!id))} onModuleChange={updateModuleCatalog} edge={globalEdge} ridge={globalRidgeEdge} onRidge={setGlobalRidgeEdge} onEdge={setGlobalEdge} defaults={defaults} legacyAlign={legacy.alignEnds} legacySingles={legacy.excludeDetachedSingles} onDefaults={updateLayoutDefaults} sunSettings={sunSettings} onSunSettings={setSunSettings} name={projectName} address={projectAddress} file={projectFile} planFill={planFill} onPlanFill={changePlanFill} roofDimensions={roofDimensions} onRoofDimensions={changeRoofDimensions} base={baseImage} busy={importing||running} onName={setProjectName} onAddress={changeAddress} onScale={()=>{if(baseImage&&!baseImage.blank){setSettingsTab(null);setCalibration({mode:'rescale',base:baseImage});}}} onClose={()=>setSettingsTab(null)}/>;})()}
