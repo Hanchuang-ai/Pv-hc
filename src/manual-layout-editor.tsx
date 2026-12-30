@@ -6,7 +6,7 @@ import {corners,defaultModule,footprint,geometry,type Point,type PVArray} from '
 import {imageToWorld,worldToImage} from './drawing-geometry';
 import {gablePlanLines} from './gable-geometry';
 import {tx} from './i18n';
-import {addManualPanel,manualBox,manualCandidate,manualCandidateBlocked,manualRoofArray,polygonHitsManualBox,removeManualPanels,type ManualCell} from './manual-layout';
+import {addManualPanel,addManualPanelsInBox,manualBox,manualCandidate,manualCandidateBlocked,manualRoofArray,polygonHitsManualBox,removeManualPanels,type ManualCell} from './manual-layout';
 import {usePdfPatch} from './pdf-patch';
 import {toLocal,toWorld,type RoofDesign} from './roof-project';
 import {useDialog} from './use-dialog';
@@ -25,7 +25,7 @@ function Detail({base,view}:{base:BaseImage;view:View}){
 }
 
 type Drag={kind:'pan';x:number;y:number;center:Point;scale:number}
- |{kind:'box';x:number;y:number;start:Point;clicked?:ManualCell};
+ |{kind:'box';mode:'add'|'delete';x:number;y:number;start:Point;clicked?:ManualCell;free?:boolean};
 
 export function ManualLayoutEditor({roof,base,viewRotation,roofYaw,limit,viewport,shadowPolygons=[],onDone,onClose}:{
  roof:RoofDesign;base?:BaseImage;viewRotation:number;roofYaw:number;limit:number;
@@ -43,7 +43,7 @@ export function ManualLayoutEditor({roof,base,viewRotation,roofYaw,limit,viewpor
  const [panning,setPanning]=useState(false);
  const [showShade,setShowShade]=useState(shadowPolygons.length>0);
  const [cursor,setCursor]=useState<{point:Point;free:boolean}>();
- const [selection,setSelection]=useState<{start:Point;end:Point}>();
+ const [selection,setSelection]=useState<{start:Point;end:Point;free?:boolean}>();
  const [notice,setNotice]=useState('');
  const [abort,setAbort]=useState(false);
  const [aspect,setAspect]=useState(1);
@@ -97,6 +97,12 @@ export function ManualLayoutEditor({roof,base,viewRotation,roofYaw,limit,viewpor
  const preview=cursor&&effectiveMode==='add'?manualCandidate(roof,cursor.free?[]:arrays,cursor.point,roofYaw):undefined;
  const previewBlocked=preview?manualCandidateBlocked(arrays,preview):false;
  const selectedBox=selection?manualBox(selection.start,selection.end):undefined;
+ const addPreview=!selection||effectiveMode!=='add'||!selectedBox?[]:(()=>{
+  const area=[{x:selectedBox.x,z:selectedBox.z},{x:selectedBox.x+selectedBox.width,z:selectedBox.z},
+   {x:selectedBox.x+selectedBox.width,z:selectedBox.z+selectedBox.depth},{x:selectedBox.x,z:selectedBox.z+selectedBox.depth}]
+   .map(c=>toRoof(unrotate(c)));
+  return addManualPanelsInBox(roof,arrays,toRoof(unrotate(selection.start)),roofYaw,area,{free:selection.free,limit,preview:true}).added;
+ })();
  const boxHits=useMemo(()=>selectedBox?panels.filter(p=>p.editable&&polygonHitsManualBox(p.screenCorners,selectedBox)):[],[panels,selectedBox]);
  const hitKeys=useMemo(()=>new Set(boxHits.map(p=>p.key)),[boxHits]);
 
@@ -220,17 +226,16 @@ export function ManualLayoutEditor({roof,base,viewRotation,roofYaw,limit,viewpor
    e.currentTarget.setPointerCapture(e.pointerId);
    setCursor(undefined);
   }else if(effectiveMode==='add'){
-   if(total>=limit){setNotice(tx('已达项目组件数量上限'));return;}
-   const panel=manualCandidate(roof,e.altKey?[]:arrays,toRoof(unrotate(at)),roofYaw);
-   if(manualCandidateBlocked(arrays,panel)){setNotice(tx('该位置已有组件'));return;}
-   apply(addManualPanel(arrays,panel));
-  }else{
-   const key=(e.target as SVGElement).getAttribute('data-panel-key');
-   const clicked=key?panels.find(p=>p.key===key&&p.editable):undefined;
-   if(key&&!clicked){setNotice(tx('固定组件不可在此删除'));}
-   drag.current={kind:'box',start:at,x:e.clientX,y:e.clientY,clicked};
-   e.currentTarget.setPointerCapture(e.pointerId);
-  }
+  drag.current={kind:'box',mode:'add',x:e.clientX,y:e.clientY,start:at,free:e.altKey};
+  e.currentTarget.setPointerCapture(e.pointerId);
+  setCursor(undefined);
+ }else{
+  const key=(e.target as SVGElement).getAttribute('data-panel-key');
+  const clicked=key?panels.find(p=>p.key===key&&p.editable):undefined;
+  if(key&&!clicked){setNotice(tx('固定组件不可在此删除'));}
+  drag.current={kind:'box',mode:'delete',start:at,x:e.clientX,y:e.clientY,clicked};
+  e.currentTarget.setPointerCapture(e.pointerId);
+ }
  }
  function moved(e:PointerEvent<SVGSVGElement>){
   if(abort)return;
@@ -240,18 +245,37 @@ export function ManualLayoutEditor({roof,base,viewRotation,roofYaw,limit,viewpor
   }
   const p=pointer(e);
   if(!p)return;
-  if(d?.kind==='box')setSelection({start:d.start,end:p});
-  else if(effectiveMode==='add')setCursor({point:toRoof(unrotate(p)),free:e.altKey});
+  if(d?.kind==='box'){
+   if(d.mode==='add'&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<=4)return;
+   setSelection({start:d.start,end:p,free:d.free});
+  }else if(effectiveMode==='add')setCursor({point:toRoof(unrotate(p)),free:e.altKey});
  }
  function end(e:PointerEvent<SVGSVGElement>){
   const d=drag.current;
   if(d?.kind==='box'){
    const p=pointer(e);
-   const isBox=p&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>4;
-   const box=isBox?manualBox(d.start,p):undefined;
-   const cells=box?panels.filter(panel=>panel.editable&&polygonHitsManualBox(panel.screenCorners,box))
-    :d.clicked?[d.clicked]:[];
-   if(cells.length)apply(removeManualPanels(arrays,cells));
+   const isBox=!!p&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>4;
+   if(d.mode==='add'){
+    if(total>=limit)setNotice(tx('已达项目组件数量上限'));
+    else if(isBox&&p){
+     const box=manualBox(d.start,p);
+     const area=[{x:box.x,z:box.z},{x:box.x+box.width,z:box.z},
+      {x:box.x+box.width,z:box.z+box.depth},{x:box.x,z:box.z+box.depth}].map(c=>toRoof(unrotate(c)));
+     const result=addManualPanelsInBox(roof,arrays,toRoof(unrotate(d.start)),roofYaw,area,{free:d.free,limit});
+     if(result.added.length)apply(result.arrays);
+     if(result.capped)setNotice(tx('已达项目组件数量上限'));
+     else if(!result.added.length)setNotice(tx('所选范围内没有可添加的位置'));
+    }else{
+     const panel=manualCandidate(roof,d.free?[]:arrays,toRoof(unrotate(p??d.start)),roofYaw);
+     if(manualCandidateBlocked(arrays,panel))setNotice(tx('该位置已有组件'));
+     else apply(addManualPanel(arrays,panel));
+    }
+   }else{
+    const box=isBox?manualBox(d.start,p!):undefined;
+    const cells=box?panels.filter(panel=>panel.editable&&polygonHitsManualBox(panel.screenCorners,box))
+     :d.clicked?[d.clicked]:[];
+    if(cells.length)apply(removeManualPanels(arrays,cells));
+   }
   }
   clearDrag();
   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
@@ -260,14 +284,16 @@ export function ManualLayoutEditor({roof,base,viewRotation,roofYaw,limit,viewpor
  function switchMode(next:typeof mode){setMode(next);setNotice('');setCursor(undefined);clearDrag();}
 
  const modeHint=effectiveMode==='add'
-  ?tx('点击画布放置组件 · 按住 Alt 自由放置')
+  ?tx('点击画布放置组件，或拖框批量添加 · 按住 Alt 自由放置')
   :effectiveMode==='delete'
    ?tx('单击删单块，或拖框批量删除组件')
    :tx('拖动画布平移 · 滚轮缩放');
 
- const stageToast=boxHits.length>0
-  ?tx('松开删除 {0} 块组件',boxHits.length)
-  :notice;
+ const stageToast=effectiveMode==='add'
+  ?addPreview.length>0?tx('松开添加 {0} 块组件',addPreview.length):notice
+  :boxHits.length>0
+   ?tx('松开删除 {0} 块组件',boxHits.length)
+   :notice;
 
  const stage=<div className="manual-layout-stage" inert={abort}>
   <svg ref={canvas} className="manual-layout-canvas" data-mode={effectiveMode} data-panning={panning||undefined}
@@ -290,11 +316,12 @@ export function ManualLayoutEditor({roof,base,viewRotation,roofYaw,limit,viewpor
     {panels.map(p=><polygon key={p.key} points={polygon(corners(p.rect))} className="manual-panel"
      data-panel-key={p.key}
      data-locked={!p.editable||undefined}
-     data-selected={hitKeys.has(p.key)||undefined}
+     data-selected={effectiveMode==='delete'&&hitKeys.has(p.key)||undefined}
      pointerEvents={effectiveMode==='delete'?'all':'none'}/>)}
     {preview&&<polygon points={polygon(corners(footprint(preview)))} className="manual-preview" data-blocked={previewBlocked||undefined} pointerEvents="none"/>}
+    {addPreview.map((p,i)=><polygon key={'add'+i} points={polygon(corners(footprint(p)))} className="manual-preview" pointerEvents="none"/>)}
    </g>
-   {selectedBox&&<rect x={selectedBox.x} y={selectedBox.z} width={selectedBox.width} height={selectedBox.depth} className="manual-selection-box" pointerEvents="none"/>}
+   {selectedBox&&<rect x={selectedBox.x} y={selectedBox.z} width={selectedBox.width} height={selectedBox.depth} className="manual-selection-box" data-add={effectiveMode==='add'||undefined} pointerEvents="none"/>}
   </svg>
   <div className="history-pill history-actions manual-history-pill">
    <button type="button" className="icon-button" disabled={!canUndo} aria-label={tx('撤销')} data-tooltip={isMac?`${tx('撤销')} · ⌘Z`:tx('撤销 · Ctrl+Z')} onClick={undo}><Icon name="reset"/></button>

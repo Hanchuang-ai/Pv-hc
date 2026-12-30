@@ -2,12 +2,13 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect,it} from 'vitest';
 import {AutoPanel} from './auto-panel';
-import {geometry,footprint,overlaps,type PVArray} from './domain';
+import {geometry,footprint,overlaps,corners,type PVArray} from './domain';
 import {invalidateRoofLayoutForElements} from './drawing-object';
 import {layoutSignatureFor} from './layout-state';
 import {LayoutStatus} from './layout-status';
-import {addManualPanel,manualBox,manualCandidate,manualCandidateBlocked,pointInManualBox,polygonHitsManualBox,removeManualPanels} from './manual-layout';
+import {addManualPanel,addManualPanelsInBox,manualBox,manualCandidate,manualCandidateBlocked,pointInManualBox,polygonHitsManualBox,removeManualPanels} from './manual-layout';
 import {defaultPitch,equalGableSpans} from './pitched-roof';
+import {polygonsOverlap} from './polygon';
 import {reportReadiness} from './report-readiness';
 import {newRoof,toWorld} from './roof-project';
 import {parseWorkspace} from './workspace-file';
@@ -112,6 +113,28 @@ it('removes a reverse-drag selection across arrays without moving surviving modu
  // Grazing edge of a polygon counts as hit for crossing-box deletion.
  expect(polygonHitsManualBox([{x:0,z:0},{x:2,z:0},{x:2,z:2},{x:0,z:2}],manualBox({x:1.8,z:0.5},{x:3,z:1.5}))).toBe(true);
  expect(polygonHitsManualBox([{x:0,z:0},{x:2,z:0},{x:2,z:2},{x:0,z:2}],manualBox({x:2.5,z:0.5},{x:4,z:1.5}))).toBe(false);
+});
+
+it('fills a dragged box with modules on the click grid, respects the limit and skips occupied cells',()=>{
+ const roof={...newRoof(),roof:{width:30,depth:20},moduleSpec:module};
+ roof.layoutOptions={...roof.layoutOptions,spacingMode:'manual',tableRows:1};
+ const area=[{x:-3,z:-2},{x:3,z:-2},{x:3,z:2},{x:-3,z:2}];
+ const result=addManualPanelsInBox(roof,[],{x:0,z:0},0,area,{limit:100});
+ expect(result.added.length).toBeGreaterThan(4);
+ expect(result.capped).toBe(false);
+ const first=manualCandidate(roof,[],{x:0,z:0},0);
+ expect(result.added.some(c=>Math.abs(c.x-first.x)<1e-6&&Math.abs(c.z-first.z)<1e-6)).toBe(true);
+ for(const panel of result.added){
+  expect(polygonsOverlap(corners(footprint(panel)),area)).toBe(true);
+ }
+ expect(result.arrays.reduce((n,a)=>n+a.rows*a.columns,0)).toBe(result.added.length);
+ for(let i=0;i<result.arrays.length;i++)for(let j=i+1;j<result.arrays.length;j++)
+  expect(overlaps(footprint(result.arrays[i]),footprint(result.arrays[j]))).toBe(false);
+ const capped=addManualPanelsInBox(roof,[],{x:0,z:0},0,area,{limit:result.added.length-1});
+ expect(capped.added).toHaveLength(result.added.length-1);
+ expect(capped.capped).toBe(true);
+ const again=addManualPanelsInBox(roof,result.arrays,{x:0,z:0},0,area,{limit:1000});
+ expect(again.added).toHaveLength(0);
 });
 
 it('treats completed manual layouts as ready for reports and clears manualLayout when elements invalidate the roof',()=>{

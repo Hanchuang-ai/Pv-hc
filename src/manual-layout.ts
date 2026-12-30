@@ -1,5 +1,5 @@
 import {localLayoutAzimuth,tableSpacing} from './auto-layout';
-import {defaultModule,DEFAULT_FRONT_HEIGHT,footprint,geometry,overlaps,type ModuleSpec,type Point,type PVArray} from './domain';
+import {corners,defaultModule,DEFAULT_FRONT_HEIGHT,footprint,geometry,overlaps,type ModuleSpec,type Point,type PVArray} from './domain';
 import {tx} from './i18n';
 import {newId} from './ids';
 import {gableSpans,roofGradient,roofHeight,type RoofPitch} from './pitched-roof';
@@ -159,6 +159,66 @@ export function addManualPanel(arrays:PVArray[],panel:PVArray):PVArray[]{
 export function manualCandidateBlocked(arrays:PVArray[],candidate:PVArray){
  const target=footprint(candidate);
  return arrays.some(a=>overlaps(footprint(a),target));
+}
+
+const manualCount=(arrays:PVArray[])=>arrays.reduce((n,a)=>n+a.rows*a.columns,0);
+
+/**
+ * Drag-box batch placement. Fills the dragged roof-local polygon on the same grid that a single
+ * click at `seedAt` would use, skipping existing panels and stopping at `limit` total modules.
+ * Flat roofs repeat connected tables of `tableRows` rows separated by `rowGap`.
+ */
+export function addManualPanelsInBox(roof:RoofDesign,arrays:PVArray[],seedAt:Point,roofYaw:number,area:Point[],options:{free?:boolean;limit:number;preview?:boolean}):{arrays:PVArray[];added:PVArray[];capped:boolean}{
+ const seed=manualCandidate(roof,options.free?[]:arrays,seedAt,roofYaw);
+ const maxCells=Math.max(0,options.limit-manualCount(arrays));
+ if(!area.length||maxCells<=0)return {arrays,added:[],capped:false};
+ const g=geometry(seed),m=seed.module??roof.moduleSpec;
+ const stepX=g.width+m.gap*(seed.surface?1/Math.hypot(1,seed.surface.sx):1);
+ const flatTable=!seed.surface&&!roof.pitch&&(roof.layoutOptions.tableRows??1)>1;
+ const rowsPerTable=flatTable?Math.max(1,roof.layoutOptions.tableRows??1):1;
+ const stepRow=seed.surface?(g.l+m.gap)/Math.hypot(1,seed.surface.sz):(g.l+m.gap)*Math.cos(g.tilt);
+ const rowGap=seed.rowGap??m.gap*Math.cos(g.tilt);
+ const tableDepth=(rowsPerTable*g.l+(rowsPerTable-1)*m.gap)*Math.cos(g.tilt);
+ const bandPitch=tableDepth+rowGap;
+ if(!(stepX>epsilon)||!(stepRow>epsilon))return {arrays,added:[],capped:false};
+ const grid={x:seed.x,z:seed.z,yaw:g.yaw};
+ const local=area.map(p=>toLocal(p,grid));
+ const minX=Math.min(...local.map(p=>p.x)),maxX=Math.max(...local.map(p=>p.x));
+ const minZ=Math.min(...local.map(p=>p.z)),maxZ=Math.max(...local.map(p=>p.z));
+ const minI=Math.floor(minX/stepX)-2,maxI=Math.ceil(maxX/stepX)+2;
+ const rows:{z:number;offset:number}[]=[];
+ if(flatTable){
+  const rise=(g.l+m.gap)*Math.sin(g.tilt);
+  const minM=Math.floor(-maxZ/bandPitch)-2,maxM=Math.ceil(-minZ/bandPitch)+2;
+  for(let band=minM;band<=maxM;band++)for(let t=0;t<rowsPerTable;t++)
+   rows.push({z:-band*bandPitch-t*stepRow,offset:t*rise});
+ }else{
+  const pitch=seed.surface?stepRow:g.depth+rowGap;
+  if(!(pitch>epsilon))return {arrays,added:[],capped:false};
+  const minJ=Math.floor(minZ/pitch)-2,maxJ=Math.ceil(maxZ/pitch)+2;
+  for(let j=minJ;j<=maxJ;j++)rows.push({z:j*pitch,offset:0});
+ }
+ const viable:PVArray[]=[];let capped=false;
+ outer:for(const row of rows){
+  if(row.z<minZ-stepRow*2||row.z>maxZ+stepRow*2)continue;
+  for(let i=minI;i<=maxI;i++){
+   const center=toWorld({x:i*stepX,z:row.z},grid);
+   const candidate={...shapeAt(roof,seed,center),rows:1,columns:1,id:'manual-box',
+    tableHeightOffset:row.offset>epsilon?row.offset:undefined,manualGroupId:undefined,name:tx('手动阵列')};
+   if(!polygonsOverlap(corners(footprint(candidate)),area))continue;
+   if(manualCandidateBlocked(arrays,candidate))continue;
+   if(viable.length>=maxCells){capped=true;break outer;}
+   viable.push(candidate);
+  }
+ }
+ if(options.preview)return {arrays,added:viable,capped};
+ let next=arrays;const added:PVArray[]=[];
+ for(const candidate of viable){
+  if(manualCandidateBlocked(next,candidate))continue;
+  next=addManualPanel(next,candidate);
+  added.push(candidate);
+ }
+ return {arrays:next,added,capped};
 }
 
 export function manualBox(a:Point,b:Point){
