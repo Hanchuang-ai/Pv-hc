@@ -233,9 +233,8 @@ if(pendingRect){setPendingRect(undefined);setPendingRedo(undefined);}setEditRedo
    onRoofs(roofs.map(s=>s.id===active.id?embedded?appendDrawingObject(s,object):{...s,obstacles:[...s.obstacles,object]}:s));
    if(embedded){
     onObjectCommit?.(object);
-    /* Continuous placement: keep drawing the next object until the user closes the editor. */
-    onDraftObject?.(null);setPendingRect(undefined);setPendingRedo(undefined);setPointRedo([]);setPoints([]);setHover(undefined);setEdited(undefined);
-    setNotice(tx('已添加到 {0}，可继续绘制下一个',active.name));return;
+    setNotice(tx('已添加到 {0}',active.name));
+    finish();return;
    }
    setNotice(tx('已添加到 {0}',active.name));
   }
