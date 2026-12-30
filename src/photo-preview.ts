@@ -128,19 +128,21 @@ async function renderOverPhoto(m:PhotoView,options:PhotoRenderOptions,setup:Setu
  function add(items:{matrix:T.Matrix4}[],material:T.Material,{plane=false,castShadow=false,profile}:{plane?:boolean;castShadow?:boolean;profile?:T.BufferGeometry}={}){if(!items.length){material.dispose();profile?.dispose();return;}const mesh=new T.InstancedMesh(profile??(plane?new T.PlaneGeometry():new T.BoxGeometry()),material,items.length);items.forEach((v,i)=>mesh.setMatrixAt(i,v.matrix));mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=castShadow;mesh.receiveShadow=true;scene.add(mesh);}
  function arrays(list:PVArray[]){
   const data=instanceData(list),map=fine?referenceCells(options.panelFinish):panelTexture(),horizontal=map.clone();horizontal.center.set(.5,.5);horizontal.rotation=Math.PI/2;horizontal.needsUpdate=true;textures.push(map,horizontal);map.anisotropy=horizontal.anisotropy=renderer.capabilities.getMaxAnisotropy();
-  add(data.frames,new T.MeshStandardMaterial({color:0xaeb8bf,metalness:.82,roughness:.3}),{castShadow:true});const glass=(texture:T.Texture)=>{const material=simple?new T.MeshLambertMaterial({color:0x242424}):fine?referenceGlass(texture):new T.MeshPhysicalMaterial({map:texture,color:0xaaa9a6,roughness:.3,metalness:0,clearcoat:.35,clearcoatRoughness:.25,envMapIntensity:.3});material.polygonOffset=true;material.polygonOffsetFactor=-1;material.polygonOffsetUnits=-1;if(fine&&material instanceof T.MeshPhysicalMaterial){material.color.set(0xaaa9a6);material.roughness=.28;material.roughnessMap=roughness!;material.clearcoatRoughnessMap=roughness!;material.envMapIntensity=.4;material.clearcoat=.6;material.clearcoatRoughness=.15;}if(options.panelFinish==='charcoal'&&!fine&&!options.panelColor)material.color.multiplyScalar(.78);
+  add(data.frames,new T.MeshStandardMaterial({color:0xaeb8bf,metalness:.82,roughness:.3}),{castShadow:true});
+ // Matte-back, low-reflection glass: PBR clearcoat/env reflections overwhelmed the dark cell texture at aerial grazing angles.
+ const glass=(texture:T.Texture)=>{const material=simple?new T.MeshLambertMaterial({color:0x242424}):fine?referenceGlass(texture):new T.MeshPhysicalMaterial({map:texture,color:0xaaa9a6,roughness:.5,metalness:0,clearcoat:0,clearcoatRoughness:.25,envMapIntensity:.02,specularIntensity:.04});material.polygonOffset=true;material.polygonOffsetFactor=-1;material.polygonOffsetUnits=-1;if(fine&&material instanceof T.MeshPhysicalMaterial){material.color.set(0xaaa9a6);material.roughness=.5;material.roughnessMap=roughness!;material.clearcoatRoughnessMap=roughness!;material.envMapIntensity=.02;material.clearcoat=0;material.clearcoatRoughness=.15;material.specularIntensity=.04;}if(options.panelFinish==='charcoal'&&!fine&&!options.panelColor)material.color.multiplyScalar(.78);
   if(options.panelColor){
    const tint=new T.Color(photoPanelColors[options.panelColor].tint);
    if(simple&&options.panelColor==='blueBlack')tint.set('#242424');
    else if(simple)tint.multiply(new T.Color('#242424'));
    material.color.copy(tint);
   }
-  material.color.multiplyScalar(options.brightness??1);
+  material.side=T.DoubleSide;material.color.multiplyScalar(options.brightness??1);
   if(options.reflection!==undefined&&material instanceof T.MeshPhysicalMaterial){
    const strength=options.reflection*2;
    material.envMapIntensity*=strength;
    material.clearcoat=Math.min(1,material.clearcoat*strength);
-   material.specularIntensity=strength;
+   material.specularIntensity*=strength;
   }
   return material;};add(data.portrait,glass(map),{plane:true});add(data.landscape,glass(horizontal),{plane:true});const steel=()=>new T.MeshStandardMaterial({color:0x8e9caa,metalness:.72,roughness:.42});
   add(data.steel,steel());
