@@ -51,12 +51,10 @@
 .layout-report-effect-empty{font-size:12px;color:#9ca3af}
 
 /* Monthly generation page */
-.report-month-chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:8px;height:182px;margin:8px 0 14px;padding:8px 10px 0;border:1px solid #e5e7eb;border-radius:8px;background:#fafcff}
-.report-month-column{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.report-month-value{font-size:10px;line-height:1.4;color:#1f6f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
-.report-month-plot{display:flex;align-items:flex-end;justify-content:center;width:100%;height:110px;margin:2px 0 4px}
-.report-month-plot span{display:block;width:70%;min-height:2px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#54b47c,#2d8a65)}
-.report-month-name{font-size:10.5px;color:#6b7280}
+.report-month-chart{display:block;margin:8px 0 14px;padding:2px 6px 0;border:1px solid #e5e7eb;border-radius:8px;background:#fafcff}
+.report-month-svg{display:block;width:100%;height:auto}
+.report-month-svg-value{font-size:13px;fill:#1f6f5c;font-variant-numeric:tabular-nums}
+.report-month-svg-name{font-size:12px;fill:#6b7280}
 .report-month-table th:first-child{width:16%}
 .layout-report-monthly-foot{margin:5px 0 0;font-size:10.5px;color:#9ca3af}
 
@@ -95,7 +93,7 @@
  .report-keep-with-table .layout-report-table{break-inside:avoid-page;page-break-inside:avoid}
   .report-month-page{break-before:page;page-break-before:always;break-inside:avoid;page-break-inside:avoid}
   .report-month-chart,.report-month-table{break-inside:avoid;page-break-inside:avoid}
-  .report-month-plot span{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .report-month-svg rect{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .layout-report-flow-node{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  /* Overview + 3D effect always stay together on the first page; effect height is capped to fit. */
  .report-section-cover{break-inside:avoid;page-break-inside:avoid}

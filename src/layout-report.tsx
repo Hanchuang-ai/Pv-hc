@@ -183,12 +183,18 @@ export function LayoutReport({name,roofs,onClose,voltageLevel='low',address='',e
     <section className="report-section report-month-page">
      <Section num="七" title={tx('每月发电量统计')}/>
      <p className="layout-report-note">{tx('以下按第 1 年发电量 {0} 万 kWh，采用典型月度分布系数拆分。该页为前期估算，实际发电量随当地逐月辐照、天气与运行情况变化。',gen.years[0].output.toFixed(2))}</p>
-     <div className="report-month-chart" role="img" aria-label={tx('每月发电量柱状图')}>
-      {monthly.map(m=><div className="report-month-column" key={m.month}>
-       <span className="report-month-value">{m.output.toFixed(1)}</span>
-       <div className="report-month-plot"><span style={{height:`${monthlyPeak?m.output/monthlyPeak*100:0}%`}}/></div>
-       <span className="report-month-name">{tx('{0} 月',m.month)}</span>
-      </div>)}
+     <div className="report-month-chart">
+      <svg className="report-month-svg" viewBox="0 0 960 156" role="img" aria-label={tx('每月发电量柱状图')}>
+       {monthly.map((m,i)=>{
+        const h=monthlyPeak?Math.max(2,Math.round(m.output/monthlyPeak*90)):2;
+        const cx=40+i*80;
+        return <g key={m.month}>
+         <text className="report-month-svg-value" x={cx} y={Math.max(12,122-h-6)} textAnchor="middle">{m.output.toFixed(1)}</text>
+         <rect x={cx-22} y={122-h} width="44" height={h} rx="4" fill="#3b9b73"/>
+         <text className="report-month-svg-name" x={cx} y="147" textAnchor="middle">{tx('{0} 月',m.month)}</text>
+        </g>;
+       })}
+      </svg>
      </div>
      <div className="layout-report-table"><table className="report-month-table">
       <thead><tr><th scope="col">{tx('月份')}</th><th scope="col">{tx('月发电量 万kWh')}</th><th scope="col">{tx('日均发电量 kWh')}</th><th scope="col">{tx('占全年比例')}</th></tr></thead>
