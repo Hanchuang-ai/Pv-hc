@@ -17,6 +17,9 @@ export const voltageLabel=(level:VoltageLevel)=>voltageLevels.find(v=>v.level===
 export const INVERTER_RATIO=1.15;
 /** 光伏发电系统效率 PR。 */
 export const PR=0.85;
+/** 典型月度发电量占比（%），1—12 月，全年合计 100。仅作前期估算的通用经验系数。 */
+export const MONTHLY_SHARE_PERCENT=[6.5,6.5,8.5,9.5,10,9,10,10,9,8.5,7,5.5] as const;
+const MONTH_DAYS=[31,28,31,30,31,30,31,31,30,31,30,31] as const;
 /** 低压单相交流并网点上限 kW。 */
 export const LOW_VOLTAGE_POINT_KW=400;
 /** 直流容量不超过交流的倍数。 */
@@ -109,6 +112,21 @@ export function generation25(capacityKwp:number,hours:number){
  }
  const annual=cumulative/25;
  return {base,years,annual,cumulative};
+}
+
+export type GenerationMonth={month:number;days:number;share:number;output:number;daily:number};
+/** 首年发电量按典型月度分布系数拆成 12 个月；output 为万 kWh（按分分摊余数，分项之和＝合计），daily 为 kWh。 */
+export function monthlyGeneration(capacityKwp:number,hours:number):GenerationMonth[]{
+ const annual=capacityKwp*hours/10000*PR;
+ const exact=MONTHLY_SHARE_PERCENT.map(share=>annual*share/100);
+ const cents=exact.map(value=>Math.floor(value*100));
+ const remaining=Math.round(annual*100)-cents.reduce((sum,value)=>sum+value,0);
+ const ranked=exact.map((value,i)=>({i,fraction:value*100-Math.floor(value*100)})).sort((a,b)=>b.fraction-a.fraction);
+ for(let n=0;n<remaining;n++)cents[ranked[n%ranked.length].i]++;
+ return MONTHLY_SHARE_PERCENT.map((share,i)=>{
+  const days=MONTH_DAYS[i],output=cents[i]/100;
+  return {month:i+1,days,share,output,daily:output*10000/days};
+ });
 }
 
 /** 系统流程图（低压/高压）。 */

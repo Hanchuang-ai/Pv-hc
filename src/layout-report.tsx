@@ -4,7 +4,7 @@ import {footprintArea,signedArea} from './polygon';
 import {panelOrientation,projectStatistics} from './project-statistics';
 import {defaultModule,type PVArray} from './domain';
 import {canopyAreaOnRoof,roofCanopyName} from './roof-canopy';
-import {inverterSelection,gridConnection,generation25,flowDiagram,hoursForAddress,INVERTER_RATIO,type VoltageLevel} from './electrical';
+import {inverterSelection,gridConnection,generation25,monthlyGeneration,flowDiagram,hoursForAddress,INVERTER_RATIO,type VoltageLevel} from './electrical';
 import type {RoofDesign} from './roof-project';
 import {Icon} from './workbench-ui';
 import {useDialog} from './use-dialog';
@@ -85,7 +85,10 @@ export function LayoutReport({name,roofs,onClose,voltageLevel='low',address='',e
  const level=voltageLevel;
  const inv=inverterSelection(roofs,level);
  const grid=gridConnection(inv.total.ac,inv.total.dc,level);
- const gen=generation25(total.capacity,hoursForAddress(address));
+ const hours=hoursForAddress(address);
+ const gen=generation25(total.capacity,hours);
+ const monthly=monthlyGeneration(total.capacity,hours);
+ const monthlyPeak=Math.max(...monthly.map(m=>m.output),0);
  const flow=flowDiagram(level);
  const modelText=(u:{size:number;count:number}[])=>u.map(x=>`${x.count}×${x.size}kW`).join(' + ');
  const dateStr=new Date().toLocaleDateString('zh-CN');
@@ -175,6 +178,24 @@ export function LayoutReport({name,roofs,onClose,voltageLevel='low',address='',e
       <tbody>{gen.years.filter(y=>y.year<=5||[10,15,20,25].includes(y.year)).map(y=><tr key={y.year} className={[5,10,15,20,25].includes(y.year)?'report-key-year':undefined}><th scope="row">{tx('第 {0} 年',y.year)}{[5,10,15,20,25].includes(y.year)?' *':''}</th><td>{y.output.toFixed(2)}</td><td>{y.cumulative.toFixed(2)}</td></tr>)}</tbody>
       <tfoot><tr><th scope="row">{tx('25 年累计 / 年均')}</th><td>{gen.annual.toFixed(2)}</td><td>{gen.cumulative.toFixed(2)}</td></tr></tfoot>
      </table></div>
+    </section>
+
+    <section className="report-section report-month-page">
+     <Section num="七" title={tx('每月发电量统计')}/>
+     <p className="layout-report-note">{tx('以下按第 1 年发电量 {0} 万 kWh，采用典型月度分布系数拆分。该页为前期估算，实际发电量随当地逐月辐照、天气与运行情况变化。',gen.years[0].output.toFixed(2))}</p>
+     <div className="report-month-chart" role="img" aria-label={tx('每月发电量柱状图')}>
+      {monthly.map(m=><div className="report-month-column" key={m.month}>
+       <span className="report-month-value">{m.output.toFixed(1)}</span>
+       <div className="report-month-plot"><span style={{height:`${monthlyPeak?m.output/monthlyPeak*100:0}%`}}/></div>
+       <span className="report-month-name">{tx('{0} 月',m.month)}</span>
+      </div>)}
+     </div>
+     <div className="layout-report-table"><table className="report-month-table">
+      <thead><tr><th scope="col">{tx('月份')}</th><th scope="col">{tx('月发电量 万kWh')}</th><th scope="col">{tx('日均发电量 kWh')}</th><th scope="col">{tx('占全年比例')}</th></tr></thead>
+      <tbody>{monthly.map(m=><tr key={m.month}><th scope="row">{tx('{0} 月',m.month)}</th><td>{m.output.toFixed(2)}</td><td>{m.daily.toFixed(0)}</td><td>{m.share.toFixed(1)}%</td></tr>)}</tbody>
+      <tfoot><tr><th scope="row">{tx('全年合计')}</th><td>{gen.years[0].output.toFixed(2)}</td><td>{(gen.years[0].output*10000/365).toFixed(0)}</td><td>100.0%</td></tr></tfoot>
+     </table></div>
+     <p className="layout-report-monthly-foot">{tx('月度分布系数为通用经验值，仅用于前期方案估算，不作为结算依据。')}</p>
     </section>
    </article>
   </section>
